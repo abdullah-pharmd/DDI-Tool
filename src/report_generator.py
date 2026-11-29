@@ -18,11 +18,11 @@ from dose_adjustment import summarize
 
 def generate_report(output_path: str, patient_info: dict, renal_result: dict,
                      cat_result: dict, pk_results: dict, ddi_findings: list,
-                     adjustment: dict) -> str:
+                     adjustment: dict, tdm_result: dict = None) -> str:
     """
     Builds a PDF report for one patient. All inputs are the same dicts already
-    produced by the renal/pk_engine/ddi_engine/dose_adjustment modules — this
-    function only formats, it does not recalculate anything.
+    produced by the renal/pk_engine/ddi_engine/dose_adjustment/tdm modules —
+    this function only formats, it does not recalculate anything.
     """
     doc = SimpleDocTemplate(output_path, pagesize=letter,
                              topMargin=0.6 * inch, bottomMargin=0.6 * inch)
@@ -59,6 +59,7 @@ def generate_report(output_path: str, patient_info: dict, renal_result: dict,
     renal_data = [
         ["CrCl (mL/min)", escape(str(renal_result["crcl_ml_min"]))],
         ["Category", escape(str(cat_result["category"]))],
+        ["Method", escape(str(renal_result.get("method", "cockcroft_gault")))],
         ["Weight basis", escape(str(renal_result["weight_basis"]))],
         ["Reference", escape(str(renal_result["reference"]))],
     ]
@@ -111,6 +112,26 @@ def generate_report(output_path: str, patient_info: dict, renal_result: dict,
                 styles["Normal"],
             ))
         story.append(Spacer(1, 8))
+
+    # ---- Optional TDM Interpretation ----
+    if tdm_result is not None:
+        story.append(Paragraph("Therapeutic Drug Monitoring (TDM) Interpretation", styles["Heading2"]))
+        rng = tdm_result.get("range")
+        rng_text = f"{rng[0]} to {rng[1]} {rng[2]}" if rng else "N/A"
+        tdm_data = [
+            ["Drug", escape(str(tdm_result.get("drug", "")))],
+            ["Measurement Type", escape(str(tdm_result.get("measurement_type", "")))],
+            ["Measured Value", f"{escape(str(tdm_result.get('measured_value', '')))} {escape(str(tdm_result.get('unit', '') or ''))}"],
+            ["Reference Range", escape(rng_text)],
+            ["Status", escape(str(tdm_result.get("status", "")))],
+        ]
+        if tdm_result.get("limitations"):
+            tdm_data.append(["Scope Limitations", escape("; ".join(tdm_result["limitations"]))])
+        if tdm_result.get("reasons"):
+            tdm_data.append(["Validation Reasons", escape("; ".join(tdm_result["reasons"]))])
+        story.append(_make_table(tdm_data))
+        story.append(Paragraph(f"<i>{escape(str(tdm_result.get('note', '')))}</i>", styles["Normal"]))
+        story.append(Spacer(1, 12))
 
     # ---- Regimen review summary ----
     story.append(Paragraph("Regimen Review Summary", styles["Heading2"]))
