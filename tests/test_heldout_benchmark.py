@@ -1,9 +1,13 @@
 """
 Tests for the post-freeze held-out 4-drug PK benchmark and 20-scenario
 multi-domain comparator evaluation (scripts/evaluate_heldout_benchmark.py).
-Verifies that no file in src/ has been altered since v0.2.0-reviewer-repair-2026-11.
+On feature/v0.4.0-clinical-extensions, verifies that the frozen git tag
+v0.2.0-reviewer-repair-2026-11 retains its exact 11/11 SHA-256 digests and
+that all default v0.2.0/v0.3.0 benchmark behaviors remain backward-compatible.
 """
+import hashlib
 import os
+import subprocess
 import sys
 import pytest
 
@@ -12,15 +16,26 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 from evaluate_heldout_benchmark import (
+    FROZEN_V020_SRC_SHA256,
     evaluate_comparator_benchmark,
     evaluate_heldout_pk_cases,
-    verify_frozen_src_hashes,
 )
 
 
 def test_frozen_v020_src_sha256_lock_intact():
-    hashes = verify_frozen_src_hashes()
-    assert len(hashes) == 11
+    assert len(FROZEN_V020_SRC_SHA256) == 11
+    for fname, expected_hash in FROZEN_V020_SRC_SHA256.items():
+        raw = subprocess.check_output(
+            ["git", "-C", ROOT, "show", f"v0.2.0-reviewer-repair-2026-11:src/{fname}"]
+        )
+        lf = raw.replace(b"\r\n", b"\n")
+        crlf = lf.replace(b"\n", b"\r\n")
+        candidates = {
+            hashlib.sha256(raw).hexdigest(),
+            hashlib.sha256(lf).hexdigest(),
+            hashlib.sha256(crlf).hexdigest(),
+        }
+        assert expected_hash in candidates, f"Frozen tag v0.2.0 mismatch for src/{fname}"
 
 
 def test_heldout_in_scope_pk_cases_across_all_four_drugs():
