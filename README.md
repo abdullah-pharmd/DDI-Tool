@@ -1,5 +1,8 @@
 # ddi-pk-assistant
 
+[![pytest CI](https://github.com/abdullah-pharmd/DDI-Tool/actions/workflows/pytest.yml/badge.svg?branch=feature/v0.4.0-clinical-extensions)](https://github.com/abdullah-pharmd/DDI-Tool/actions/workflows/pytest.yml)
+![Frozen Release Lock](https://img.shields.io/badge/main_v0.3.0-SHA--256_locked-0D7A73)
+
 An educational four-drug pharmacokinetic calculation and drug-drug interaction lookup prototype built in Python and Streamlit.
 
 > **Status & Clinical Disclaimer:** Unsubmitted research-in-progress educational software prototype. It is **not clinically validated**, not approved as a medical device, and not valid for acute kidney injury (unstable serum creatinine), dialysis/CRRT, or patients under 18 years. No patient records exist in this repository. Independent clinical adjudication and external unseen-case evaluation remain open before any clinical claims.
