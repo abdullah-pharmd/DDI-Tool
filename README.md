@@ -1,4 +1,6 @@
-# ddi-pk-assistant
+# DDI-Tool (ddi-pk-assistant)
+
+[![pytest](https://github.com/abdullah-pharmd/DDI-Tool/actions/workflows/pytest.yml/badge.svg)](https://github.com/abdullah-pharmd/DDI-Tool/actions/workflows/pytest.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE)
 
 [![pytest CI](https://github.com/abdullah-pharmd/DDI-Tool/actions/workflows/pytest.yml/badge.svg?branch=feature/v0.4.0-clinical-extensions)](https://github.com/abdullah-pharmd/DDI-Tool/actions/workflows/pytest.yml)
 ![Frozen Release Lock](https://img.shields.io/badge/main_v0.3.0-SHA--256_locked-0D7A73)
@@ -50,6 +52,6 @@ streamlit run app.py
 ```
 
 ### Authorship, Roles & AI Assistance
-- **Author:** Muhammad Abdullah Khan (Department of Pharmacy Practice, GCUF, Faisalabad, Pakistan) — conceived the prototype, implemented the modules, curated primary citations, audited defects, and prepared the verification suite and manuscript.
+- **Author:** Muhammad Abdullah Khan (Faculty of Pharmaceutical Sciences, Government College University Faisalabad (GCUF), Pakistan) — conceived the prototype, implemented the modules, curated primary citations, audited defects, and prepared the verification suite and manuscript.
 - **Independent Verification Status:** Unit tests and synthetic consistency checks pass locally; independent clinical pharmacist adjudication of the 6-pair table (`reviewer_signoff = PENDING pharmacist review`) and external evaluation on unseen clinical cases remain open.
 - **AI Assistance:** AI coding/editing tools were used to assist code refactoring, test generation, and manuscript structural cleanup under author review and verification of all equations, primary PubMed records, and executed test outputs.
