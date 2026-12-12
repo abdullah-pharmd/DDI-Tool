@@ -1,7 +1,5 @@
 # DDI-Tool (ddi-pk-assistant)
 
-[![pytest](https://github.com/abdullah-pharmd/DDI-Tool/actions/workflows/pytest.yml/badge.svg)](https://github.com/abdullah-pharmd/DDI-Tool/actions/workflows/pytest.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE)
-
 [![pytest CI](https://github.com/abdullah-pharmd/DDI-Tool/actions/workflows/pytest.yml/badge.svg?branch=feature/v0.4.0-clinical-extensions)](https://github.com/abdullah-pharmd/DDI-Tool/actions/workflows/pytest.yml)
 ![Frozen Release Lock](https://img.shields.io/badge/main_v0.3.0-SHA--256_locked-0D7A73)
 
