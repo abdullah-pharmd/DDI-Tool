@@ -1,4 +1,6 @@
-# ddi-pk-assistant
+# DDI-Tool (ddi-pk-assistant)
+
+[![pytest](https://github.com/abdullah-pharmd/DDI-Tool/actions/workflows/pytest.yml/badge.svg)](https://github.com/abdullah-pharmd/DDI-Tool/actions/workflows/pytest.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE)
 
 An educational four-drug pharmacokinetic calculation and drug-drug interaction lookup prototype built in Python and Streamlit.
 
@@ -41,6 +43,6 @@ streamlit run app.py
 ```
 
 ### Authorship, Roles & AI Assistance
-- **Author:** Muhammad Abdullah Khan (Department of Pharmacy Practice, GCUF, Faisalabad, Pakistan) — conceived the prototype, implemented the modules, curated primary citations, audited defects, and prepared the verification suite and manuscript.
+- **Author:** Muhammad Abdullah Khan (Faculty of Pharmaceutical Sciences, Government College University Faisalabad (GCUF), Pakistan) — conceived the prototype, implemented the modules, curated primary citations, audited defects, and prepared the verification suite and manuscript.
 - **Independent Verification Status:** Unit tests and synthetic consistency checks pass locally; independent clinical pharmacist adjudication of the 6-pair table (`reviewer_signoff = PENDING pharmacist review`) and external evaluation on unseen clinical cases remain open.
 - **AI Assistance:** AI coding/editing tools were used to assist code refactoring, test generation, and manuscript structural cleanup under author review and verification of all equations, primary PubMed records, and executed test outputs.
