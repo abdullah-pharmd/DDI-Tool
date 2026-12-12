@@ -1,0 +1,97 @@
+/* PK and DDI worksheet: visual system.
+   Paper, ink, hairline rules, one teal accent. Numbers in a monospaced face.
+   Fonts load from Google Fonts when online and fall back to system faces offline. */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap');
+
+:root {
+  --paper: #F4F1EA;
+  --surface: #FDFCF9;
+  --ink: #1D1C1A;
+  --ink-2: #4B4741;
+  --ink-3: #7A756B;
+  --rule: #D8D3C8;
+  --accent: #0E5A5A;
+  --accent-tint: #E2EDEB;
+  --high: #8E2B2B;
+  --high-tint: #F6E8E5;
+  --mod: #8A5B00;
+  --mod-tint: #F6EEDB;
+  --art: #4A4A6A;
+  --art-tint: #ECECF2;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+}
+
+.stApp { background: var(--paper) !important; color: var(--ink) !important; font-family: var(--sans); }
+.block-container { max-width: 1180px; padding-top: 1.4rem !important; padding-bottom: 3rem !important; }
+#MainMenu, footer, header { visibility: hidden; }
+h1, h2, h3, h4, h5, h6 { font-family: var(--serif) !important; color: var(--ink) !important; letter-spacing: -0.005em; }
+p, li, label, .stMarkdown, .stCaption { font-family: var(--sans); }
+code, kbd, pre { font-family: var(--mono) !important; font-size: 0.86em; background: #EAE6DC !important; color: var(--ink) !important; border-radius: 2px !important; padding: 0.05em 0.3em; }
+
+/* Masthead */
+.masthead { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--ink); padding-bottom: 0.55rem; margin-bottom: 1.4rem; }
+.mast-left { display: flex; align-items: baseline; gap: 0.7rem; }
+.mark { font-family: var(--mono); font-weight: 600; font-size: 0.95rem; letter-spacing: 0.02em; color: var(--ink); }
+.mark i { font-style: normal; color: var(--accent); padding: 0 0.15em; }
+.ver { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-2); border: 1px solid var(--rule); padding: 0.05rem 0.4rem; border-radius: 2px; }
+.mast-right { font-size: 0.74rem; color: var(--ink-3); letter-spacing: 0.02em; }
+.doc-title { font-family: var(--serif); font-weight: 600; font-size: 2.05rem; line-height: 1.15; letter-spacing: -0.015em; margin: 0 0 0.45rem 0; color: var(--ink); }
+.doc-sub { font-size: 0.98rem; color: var(--ink-2); max-width: 46rem; line-height: 1.55; margin: 0 0 1.1rem 0; }
+.notice { border-left: 3px solid var(--mod); background: var(--mod-tint); padding: 0.6rem 0.9rem; font-size: 0.84rem; line-height: 1.5; color: #4D3300; margin-bottom: 0.4rem; }
+.notice b { color: #3A2700; }
+
+/* Section heads */
+.section-head { display: flex; align-items: baseline; gap: 0.6rem; border-bottom: 1px solid var(--rule); padding: 0.2rem 0 0.35rem 0; margin: 1.5rem 0 0.8rem 0; }
+.section-no { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); font-weight: 600; letter-spacing: 0.04em; }
+.section-title { font-family: var(--serif); font-size: 1.18rem; font-weight: 600; color: var(--ink); }
+.section-note { font-size: 0.78rem; color: var(--ink-3); margin-left: auto; }
+
+/* Panels and result cells (names kept from the earlier version) */
+.hospital-header { display: none; }
+.card-surface { background: var(--surface); border: 1px solid var(--rule); border-radius: 2px; padding: 1.1rem 1.2rem; margin-bottom: 1.1rem; box-shadow: none; }
+.lab-metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0; margin: 0.7rem 0; border: 1px solid var(--rule); background: var(--surface); }
+.lab-metric-box { background: transparent; border: none; border-right: 1px solid var(--rule); border-radius: 0; padding: 0.7rem 0.9rem; }
+.lab-metric-box:last-child { border-right: none; }
+.lab-metric-label { font-size: 0.68rem; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.25rem; }
+.lab-metric-val { font-family: var(--mono); font-size: 1.3rem; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.lab-metric-unit { font-family: var(--sans); font-size: 0.72rem; font-weight: 400; color: var(--ink-3); margin-left: 0.25rem; }
+.lab-metric-target { background: var(--accent-tint); }
+.lab-metric-target .lab-metric-label { color: var(--accent); }
+.lab-metric-target .lab-metric-val { color: var(--accent); }
+
+/* Alert cards: a coloured rule and a text label, no filled boxes */
+.triage-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 2px; padding: 0.9rem 1.1rem; margin-bottom: 0.7rem; box-shadow: none; }
+.triage-high { border-left: 4px solid var(--high); }
+.triage-mod { border-left: 4px solid var(--mod); }
+.triage-artifact { border-left: 4px solid var(--art); }
+.triage-none { border-left: 4px solid var(--ink-2); }
+.triage-unknown { border-left: 4px solid var(--ink-3); }
+.stage-badge { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 2px; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.03em; border: 1px solid transparent; }
+.stage-normal { background: var(--accent-tint); color: var(--accent); border-color: #B9D3CF; }
+.stage-mild { background: var(--mod-tint); color: var(--mod); border-color: #E4D3A8; }
+.stage-moderate { background: #F4E3D2; color: #8A4B14; border-color: #E5C7A6; }
+.stage-severe { background: var(--high-tint); color: var(--high); border-color: #E4C0BA; }
+
+/* Tabs */
+.stTabs [data-baseweb="tab-list"] { background: transparent !important; border-bottom: 1px solid var(--rule) !important; gap: 1.6rem !important; }
+.stTabs [data-baseweb="tab"] { padding: 0.55rem 0.1rem !important; color: var(--ink-3) !important; font-family: var(--sans) !important; font-weight: 500 !important; font-size: 0.9rem !important; border: none !important; background: transparent !important; }
+.stTabs [aria-selected="true"] { color: var(--ink) !important; border-bottom: 2px solid var(--accent) !important; }
+.stTabs [data-baseweb="tab-highlight"] { background: var(--accent) !important; }
+
+/* Inputs */
+[data-testid="stWidgetLabel"] p { font-size: 0.8rem !important; color: var(--ink-2) !important; font-weight: 500; }
+[data-baseweb="input"] > div, [data-baseweb="select"] > div, [data-baseweb="base-input"] { background: var(--surface) !important; border-radius: 2px !important; border-color: var(--rule) !important; }
+[data-baseweb="input"] input, [data-baseweb="select"] div { font-family: var(--sans); color: var(--ink); }
+[data-testid="stNumberInput"] input { font-family: var(--mono) !important; font-variant-numeric: tabular-nums; }
+.stButton > button, .stDownloadButton > button { border-radius: 2px; font-family: var(--sans); font-weight: 500; font-size: 0.86rem; padding: 0.5rem 1.1rem; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); box-shadow: none; }
+.stButton > button:hover, .stDownloadButton > button:hover { border-color: var(--accent); color: var(--accent); }
+.stButton > button[kind="primary"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.stButton > button[kind="primary"]:hover { background: #0A4646; color: #fff; }
+[data-testid="stExpander"] { border: 1px solid var(--rule) !important; border-radius: 2px !important; background: var(--surface); }
+[data-testid="stAlert"] { border-radius: 2px !important; }
+[data-testid="stDataFrame"] { border: 1px solid var(--rule); }
+hr { border-color: var(--rule) !important; }
+.foot { border-top: 1px solid var(--rule); margin-top: 2.2rem; padding-top: 0.8rem; font-size: 0.76rem; color: var(--ink-3); line-height: 1.6; }
+.foot a { color: var(--accent); text-decoration: none; border-bottom: 1px solid #B9D3CF; }

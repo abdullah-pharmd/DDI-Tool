@@ -45,198 +45,37 @@ from report_generator import generate_report
 from tdm import THERAPEUTIC_RANGES, interpret_tdm
 
 st.set_page_config(
-    page_title="Clinical PK & DDI Prototype",
-    page_icon="🏥",
+    page_title="PK and DDI worksheet",
+    page_icon=os.path.join(os.path.dirname(__file__), "assets", "favicon.png"),
     layout="wide",
     initial_sidebar_state="collapsed",
 )
 
-st.markdown("""
-<style>
-    .stApp {
-        background-color: #F8FAFC !important;
-        color: #0F172A !important;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #MainMenu {visibility: hidden;}
-    footer {visibility: hidden;}
-    header {visibility: hidden;}
-    .hospital-header {
-        background: #FFFFFF;
-        border-top: 4px solid #1E40AF;
-        border-bottom: 1px solid #E2E8F0;
-        border-left: 1px solid #E2E8F0;
-        border-right: 1px solid #E2E8F0;
-        border-radius: 8px;
-        padding: 1.5rem 2rem;
-        margin-bottom: 1rem;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-    }
-    .hospital-subtitle {
-        font-size: 0.8rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: #1E40AF;
-        margin-bottom: 0.35rem;
-    }
-    .hospital-title {
-        font-size: 1.6rem;
-        font-weight: 700;
-        color: #0F172A;
-        letter-spacing: -0.02em;
-        margin: 0 0 0.4rem 0;
-        line-height: 1.25;
-    }
-    .hospital-desc {
-        font-size: 0.88rem;
-        color: #475569;
-        margin: 0;
-        line-height: 1.5;
-    }
-    .scope-banner {
-        background: #FFF7ED;
-        border: 1px solid #FDBA74;
-        border-left: 4px solid #C2410C;
-        border-radius: 6px;
-        padding: 0.85rem 1.15rem;
-        margin-bottom: 1.25rem;
-        font-size: 0.84rem;
-        color: #7C2D12;
-        line-height: 1.45;
-    }
-    .card-surface {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 8px;
-        padding: 1.25rem;
-        margin-bottom: 1.25rem;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
-    }
-    .lab-metric-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-        gap: 0.75rem;
-        margin: 0.75rem 0;
-    }
-    .lab-metric-box {
-        background: #F8FAFC;
-        border: 1px solid #E2E8F0;
-        border-radius: 6px;
-        padding: 0.75rem 0.9rem;
-    }
-    .lab-metric-label {
-        font-size: 0.72rem;
-        font-weight: 600;
-        color: #64748B;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        margin-bottom: 0.25rem;
-    }
-    .lab-metric-val {
-        font-size: 1.35rem;
-        font-weight: 700;
-        color: #0F172A;
-        font-variant-numeric: tabular-nums;
-        line-height: 1.2;
-    }
-    .lab-metric-unit {
-        font-size: 0.75rem;
-        font-weight: 500;
-        color: #64748B;
-        margin-left: 0.2rem;
-    }
-    .lab-metric-target {
-        background: #EFF6FF;
-        border: 1px solid #BFDBFE;
-    }
-    .lab-metric-target .lab-metric-label {
-        color: #1D4ED8;
-    }
-    .lab-metric-target .lab-metric-val {
-        color: #1E40AF;
-    }
-    .triage-card {
-        background: #FFFFFF;
-        border-radius: 6px;
-        padding: 1rem 1.25rem;
-        margin-bottom: 0.75rem;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
-    }
-    .triage-high {
-        border: 1px solid #FEE2E2;
-        border-left: 4px solid #DC2626;
-        background: #FFFDFD;
-    }
-    .triage-mod {
-        border: 1px solid #FEF3C7;
-        border-left: 4px solid #D97706;
-        background: #FFFEF9;
-    }
-    .triage-artifact {
-        border: 1px solid #EDE9FE;
-        border-left: 4px solid #7C3AED;
-        background: #FCFAFF;
-    }
-    .triage-none {
-        border: 1px solid #CBD5E1;
-        border-left: 4px solid #475569;
-        background: #F8FAFC;
-    }
-    .triage-unknown {
-        border: 1px solid #E2E8F0;
-        border-left: 4px solid #64748B;
-        background: #F8FAFC;
-    }
-    .stage-badge {
-        display: inline-block;
-        padding: 0.25rem 0.65rem;
-        border-radius: 4px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        letter-spacing: 0.02em;
-    }
-    .stage-normal { background: #DCFCE7; color: #166534; border: 1px solid #BBF7D0; }
-    .stage-mild { background: #FEF9C3; color: #854D0E; border: 1px solid #FEF08A; }
-    .stage-moderate { background: #FFEDD5; color: #9A3412; border: 1px solid #FED7AA; }
-    .stage-severe { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
-    .stTabs [data-baseweb="tab-list"] {
-        background-color: transparent !important;
-        border-bottom: 1px solid #CBD5E1 !important;
-        gap: 1.5rem !important;
-    }
-    .stTabs [data-baseweb="tab"] {
-        padding: 0.6rem 0.2rem !important;
-        color: #64748B !important;
-        font-weight: 600 !important;
-        font-size: 0.92rem !important;
-        border: none !important;
-        background: transparent !important;
-    }
-    .stTabs [aria-selected="true"] {
-        color: #1E40AF !important;
-        border-bottom: 2px solid #1E40AF !important;
-    }
-    .stButton>button {
-        border-radius: 6px;
-        font-weight: 600;
-        font-size: 0.88rem;
-        padding: 0.55rem 1.25rem;
-        letter-spacing: 0.01em;
-    }
-</style>
-""", unsafe_allow_html=True)
+with open(os.path.join(os.path.dirname(__file__), "assets", "style.css"), encoding="utf-8") as _css:
+    st.markdown(f"<style>{_css.read()}</style>", unsafe_allow_html=True)
 
 st.markdown("""
-<div class="hospital-header">
-    <div class="hospital-subtitle">Educational / Research Prototype • Four-Drug Scope • v0.4.0 Clinical Extensions</div>
-    <div class="hospital-title">Pharmacokinetics &amp; Drug-Interaction Decision-Support Prototype</div>
-    <div class="hospital-desc">Adult renal staging (Cockcroft-Gault 1976 &amp; optional Salazar-Corcoran 1988), deterministic pharmacokinetic models (Bauer 2nd ed.; Richens &amp; Dunlop 1975), optional TDM flagging, and a 6-pair literature-indexed drug-interaction lookup displayed side-by-side.</div>
+<div class="masthead">
+    <div class="mast-left"><span class="mark">PK<i>/</i>DDI</span><span class="ver">v0.4.0</span></div>
+    <div class="mast-right">Educational prototype &middot; adults only &middot; not clinically validated</div>
 </div>
-<div class="scope-banner">
-    <b>Scope &amp; Boundary Notice:</b> This educational prototype covers four adult medications (Gentamicin, Vancomycin, Digoxin, Phenytoin) and is <b>not clinically validated</b>. It is not valid for acute kidney injury (unstable serum creatinine), dialysis/CRRT, or patients under 18 years. Renal category and drug-pair flags are displayed independently—renal function does not escalate or alter drug-pair text, and no dosing interval is changed automatically. Knowledge-base entries remain <code>PENDING pharmacist review</code>.
-</div>
+<h1 class="doc-title">Pharmacokinetics and interaction worksheet</h1>
+<p class="doc-sub">Four adult drugs, deterministic equations, and the source of each equation shown next to the result. Built for teaching and for checking a hand calculation.</p>
+<div class="notice"><b>Educational prototype.</b> Not clinically validated. Not valid for acute kidney injury, dialysis or CRRT, or for patients under 18. Interaction entries remain <code>PENDING pharmacist review</code>.</div>
 """, unsafe_allow_html=True)
+with st.expander("Full scope and limits"):
+    st.markdown(
+        "This prototype covers four adult medications (gentamicin, vancomycin, digoxin, phenytoin). "
+        "Renal category and drug-pair flags are displayed independently: renal function does not escalate or alter "
+        "drug-pair text, and no dosing interval is changed automatically. Adult renal staging uses Cockcroft-Gault (1976) "
+        "with an optional Salazar-Corcoran (1988) estimate. Pharmacokinetic models follow Bauer (2nd ed.) and Richens and Dunlop (1975). "
+        "The interaction lookup is a 6-pair, literature-indexed table."
+    )
+
+def _section(num, title, note=""):
+    n = f'<span class="section-no">{num}</span>' if num else ""
+    t = f'<span class="section-note">{html.escape(note)}</span>' if note else ""
+    st.markdown(f'<div class="section-head">{n}<span class="section-title">{html.escape(title)}</span>{t}</div>', unsafe_allow_html=True)
 
 DRUGS = ["Gentamicin", "Vancomycin", "Digoxin", "Phenytoin"]
 BASE_DIR = os.path.dirname(__file__)
@@ -295,11 +134,11 @@ SAMPLE_BATCH_CSV = "\n".join([
 ])
 
 ALERT_STYLE_MAP = {
-    ALERT_HIGH: ("triage-high", "background:#FEE2E2; color:#B91C1C; border:1px solid #FECACA;"),
-    ALERT_MODERATE: ("triage-mod", "background:#FEF3C7; color:#B45309; border:1px solid #FDE68A;"),
-    ALERT_ANALYTICAL: ("triage-artifact", "background:#EDE9FE; color:#6D28D9; border:1px solid #DDD6FE;"),
-    ALERT_NEGATIVE_SEARCH: ("triage-none", "background:#E2E8F0; color:#334155; border:1px solid #CBD5E1;"),
-    ALERT_NOT_IN_KB: ("triage-unknown", "background:#F1F5F9; color:#475569; border:1px solid #CBD5E1;"),
+    ALERT_HIGH: ("triage-high", "background:#F6E8E5; color:#8E2B2B; border:1px solid #E4C0BA;"),
+    ALERT_MODERATE: ("triage-mod", "background:#F6EEDB; color:#8A5B00; border:1px solid #E4D3A8;"),
+    ALERT_ANALYTICAL: ("triage-artifact", "background:#ECECF2; color:#4A4A6A; border:1px solid #CFCFDD;"),
+    ALERT_NEGATIVE_SEARCH: ("triage-none", "background:#D8D3C8; color:#4B4741; border:1px solid #D8D3C8;"),
+    ALERT_NOT_IN_KB: ("triage-unknown", "background:#EFEBE1; color:#4B4741; border:1px solid #D8D3C8;"),
 }
 
 
@@ -345,9 +184,9 @@ def _apply_preset():
 _init_session_defaults()
 
 tab_single, tab_batch, tab_bench = st.tabs([
-    "Single Patient Workstation",
-    "Batch Cohort Screening (CSV)",
-    "Verification & Benchmarks",
+    "Single patient",
+    "Batch (CSV)",
+    "Verification",
 ])
 
 # ============================================================
@@ -377,7 +216,7 @@ with tab_single:
     col_input, col_renal = st.columns([3, 2])
 
     with col_input:
-        st.markdown("##### 1. Adult Patient Demographics & Intake")
+        _section("01", "Patient")
         c1, c2, c3 = st.columns(3)
         with c1:
             age = st.number_input("Age (years, adult >= 18)", min_value=18, max_value=120, key="pt_age")
@@ -390,7 +229,7 @@ with tab_single:
             hepatic_choice = st.selectbox("Hepatic Impairment Status", ["No", "Yes", "Unknown"], key="pt_hepatic")
             hepatic_flag = HEPATIC_OPTIONS[hepatic_choice]
 
-        st.markdown("##### Target Pharmacotherapy")
+        _section("", "Medications")
         selected_drugs = st.multiselect(
             "Select medications for concurrent regimen evaluation",
             DRUGS,
@@ -433,17 +272,17 @@ with tab_single:
         }.get(category, "stage-mild")
 
         with col_renal:
-            st.markdown("##### 2. Independent Renal Clearance Staging")
+            _section("02", "Renal function", "independent of the interaction lookup")
             st.markdown(f"""
-            <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:8px; padding:1.2rem; box-shadow:0 1px 2px rgba(0,0,0,0.02);">
-                <div style="font-size:0.75rem; color:#64748B; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">Estimated Creatinine Clearance</div>
-                <div style="font-size:2.2rem; font-weight:800; color:#0F172A; margin:0.25rem 0; font-variant-numeric:tabular-nums;">
-                    {crcl_val:.1f} <span style="font-size:1rem; font-weight:500; color:#64748B;">mL/min</span>
+            <div style="background:#FDFCF9; border:1px solid #D8D3C8; border-radius:2px; padding:1.2rem; ">
+                <div style="font-size:0.75rem; color:#7A756B; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">Estimated Creatinine Clearance</div>
+                <div style="font-size:2.2rem; font-weight:800; color:#1D1C1A; margin:0.25rem 0; font-variant-numeric:tabular-nums;">
+                    {crcl_val:.1f} <span style="font-size:1rem; font-weight:500; color:#7A756B;">mL/min</span>
                 </div>
                 <div style="margin: 0.4rem 0 0.8rem 0;">
                     <span class="stage-badge {stage_class}">{html.escape(category)} Renal Category</span>
                 </div>
-                <div style="font-size:0.8rem; color:#475569; border-top:1px solid #F1F5F9; padding-top:0.6rem; line-height:1.5;">
+                <div style="font-size:0.8rem; color:#4B4741; border-top:1px solid #EFEBE1; padding-top:0.6rem; line-height:1.5;">
                     <b>Dosing Weight Basis:</b> {html.escape(renal_result['weight_basis'])}<br/>
                     <b>Method:</b> {html.escape(renal_result.get('method', 'cockcroft_gault'))} | FDA Guidance Staging (independent from DDI lookup)
                 </div>
@@ -454,7 +293,7 @@ with tab_single:
         st.stop()
 
     st.markdown("---")
-    st.markdown("##### 3. Individualized Pharmacokinetic Profile")
+    _section("03", "Pharmacokinetic profile")
     if not selected_drugs:
         st.info("Select one or more medications above to compute deterministic pharmacokinetic parameters.")
 
@@ -468,8 +307,8 @@ with tab_single:
                 st.markdown(f"""
                 <div class="card-surface">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
-                        <span style="font-size:1.05rem; font-weight:700; color:#0F172A;">Gentamicin (One-Compartment Model)</span>
-                        <span style="font-size:0.75rem; background:#F1F5F9; color:#475569; padding:0.2rem 0.5rem; border-radius:4px; font-weight:600;">Aminoglycoside</span>
+                        <span style="font-size:1.05rem; font-weight:700; color:#1D1C1A;">Gentamicin (One-Compartment Model)</span>
+                        <span style="font-size:0.75rem; background:#EFEBE1; color:#4B4741; padding:0.2rem 0.5rem; border-radius:2px; font-weight:600;">Aminoglycoside</span>
                     </div>
                     <div class="lab-metric-grid">
                         <div class="lab-metric-box">
@@ -493,7 +332,7 @@ with tab_single:
                             <div class="lab-metric-val">{res['loading_dose_mg']:.1f}<span class="lab-metric-unit">mg</span></div>
                         </div>
                     </div>
-                    <div style="font-size:0.75rem; color:#64748B; margin-top:0.5rem;">
+                    <div style="font-size:0.75rem; color:#7A756B; margin-top:0.5rem;">
                         <b>Equation Trace:</b> ke = 0.00293 × CrCl + 0.014 | Vd = 0.26 L/kg | {html.escape(res['reference'])}
                     </div>
                 </div>
@@ -505,8 +344,8 @@ with tab_single:
                 st.markdown(f"""
                 <div class="card-surface">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
-                        <span style="font-size:1.05rem; font-weight:700; color:#0F172A;">Vancomycin (Matzke Weight-Adjusted Model)</span>
-                        <span style="font-size:0.75rem; background:#F1F5F9; color:#475569; padding:0.2rem 0.5rem; border-radius:4px; font-weight:600;">Glycopeptide</span>
+                        <span style="font-size:1.05rem; font-weight:700; color:#1D1C1A;">Vancomycin (Matzke Weight-Adjusted Model)</span>
+                        <span style="font-size:0.75rem; background:#EFEBE1; color:#4B4741; padding:0.2rem 0.5rem; border-radius:2px; font-weight:600;">Glycopeptide</span>
                     </div>
                     <div class="lab-metric-grid">
                         <div class="lab-metric-box">
@@ -530,7 +369,7 @@ with tab_single:
                             <div class="lab-metric-val">{res['daily_dose_mg']:.0f}<span class="lab-metric-unit">mg/day</span></div>
                         </div>
                     </div>
-                    <div style="font-size:0.75rem; color:#64748B; margin-top:0.5rem;">
+                    <div style="font-size:0.75rem; color:#7A756B; margin-top:0.5rem;">
                         <b>Equation Trace:</b> CL = 0.695 × CrCl + 0.05 × Wt | AUC24 500 mg·hr/L (serious MRSA infection scope) | {html.escape(res['reference'])}
                     </div>
                 </div>
@@ -555,8 +394,8 @@ with tab_single:
                 st.markdown(f"""
                 <div class="card-surface">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
-                        <span style="font-size:1.05rem; font-weight:700; color:#0F172A;">Digoxin (Jusko-Koup Model — {html.escape(digoxin_vd_model)})</span>
-                        <span style="font-size:0.75rem; background:#F1F5F9; color:#475569; padding:0.2rem 0.5rem; border-radius:4px; font-weight:600;">Cardiac Glycoside (NYHA {html.escape(nyha_class)})</span>
+                        <span style="font-size:1.05rem; font-weight:700; color:#1D1C1A;">Digoxin (Jusko-Koup Model — {html.escape(digoxin_vd_model)})</span>
+                        <span style="font-size:0.75rem; background:#EFEBE1; color:#4B4741; padding:0.2rem 0.5rem; border-radius:2px; font-weight:600;">Cardiac Glycoside (NYHA {html.escape(nyha_class)})</span>
                     </div>
                     <div class="lab-metric-grid">
                         <div class="lab-metric-box">
@@ -580,7 +419,7 @@ with tab_single:
                             <div class="lab-metric-val">{res_with_dose['maintenance_dose_ug_day']:.1f}<span class="lab-metric-unit">µg/day</span></div>
                         </div>
                     </div>
-                    <div style="font-size:0.75rem; color:#64748B; margin-top:0.5rem;">
+                    <div style="font-size:0.75rem; color:#7A756B; margin-top:0.5rem;">
                         <b>Equation Trace:</b> CL = 1.303 × CrCl + ClNR(NYHA); {vd_eq}; Dose = Css × CL × τ / F | {html.escape(res['reference'])}
                     </div>
                 </div>
@@ -608,8 +447,8 @@ with tab_single:
                 st.markdown(f"""
                 <div class="card-surface">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
-                        <span style="font-size:1.05rem; font-weight:700; color:#0F172A;">Phenytoin (Michaelis-Menten Capacity-Limited Kinetics)</span>
-                        <span style="font-size:0.75rem; background:#F1F5F9; color:#475569; padding:0.2rem 0.5rem; border-radius:4px; font-weight:600;">Antiepileptic (S={salt_factor})</span>
+                        <span style="font-size:1.05rem; font-weight:700; color:#1D1C1A;">Phenytoin (Michaelis-Menten Capacity-Limited Kinetics)</span>
+                        <span style="font-size:0.75rem; background:#EFEBE1; color:#4B4741; padding:0.2rem 0.5rem; border-radius:2px; font-weight:600;">Antiepileptic (S={salt_factor})</span>
                     </div>
                     <div class="lab-metric-grid">
                         <div class="lab-metric-box">
@@ -629,7 +468,7 @@ with tab_single:
                             <div class="lab-metric-val">{res['dose_mg_day']:.1f}<span class="lab-metric-unit">mg/day</span></div>
                         </div>
                     </div>
-                    <div style="font-size:0.75rem; color:#64748B; margin-top:0.5rem;">
+                    <div style="font-size:0.75rem; color:#7A756B; margin-top:0.5rem;">
                         <b>Equation Trace:</b> Dose = [(Vmax × Css) / (Km + Css)] / S | {html.escape(res['reference'])}
                     </div>
                 </div>
@@ -661,7 +500,7 @@ with tab_single:
             st.error(f"{drug} parameter calculation: {e}")
 
     st.markdown("---")
-    st.markdown("##### 4. Independent Pairwise Drug-Drug Interaction Lookup (6-Pair Sourced Matrix)")
+    _section("04", "Interaction lookup", "6 sourced pairs")
     ddi_findings = []
     if len(selected_drugs) >= 2:
         try:
@@ -678,32 +517,32 @@ with tab_single:
                     st.markdown(f"""
                     <div class="triage-card {card_class}">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.45rem;">
-                            <span style="font-size:1rem; font-weight:700; color:#0F172A;">{pair_title}</span>
-                            <span style="font-size:0.72rem; font-weight:700; padding:0.2rem 0.55rem; border-radius:4px; {badge_style}">{html.escape(badge_label)}</span>
+                            <span style="font-size:1rem; font-weight:700; color:#1D1C1A;">{pair_title}</span>
+                            <span style="font-size:0.72rem; font-weight:700; padding:0.2rem 0.55rem; border-radius:2px; {badge_style}">{html.escape(badge_label)}</span>
                         </div>
-                        <div style="font-size:0.84rem; color:#334155; line-height:1.45; margin:0.2rem 0;">
+                        <div style="font-size:0.84rem; color:#4B4741; line-height:1.45; margin:0.2rem 0;">
                             <b>Category:</b> {html.escape(f.get('interaction_category', ''))} &nbsp;|&nbsp;
                             <b>Severity:</b> {html.escape(f.get('severity', ''))} &nbsp;|&nbsp;
                             <b>Evidence Level:</b> {html.escape(f.get('evidence_level', ''))}
                         </div>
-                        <div style="font-size:0.86rem; color:#334155; line-height:1.45; margin:0.2rem 0;"><b>Observed Effect:</b> {html.escape(f.get('effect', ''))}</div>
-                        <div style="font-size:0.86rem; color:#334155; line-height:1.45; margin:0.2rem 0;"><b>Proposed / Known Mechanism:</b> {html.escape(f.get('mechanism', ''))}</div>
-                        <div style="font-size:0.86rem; color:#334155; line-height:1.45; margin:0.2rem 0;"><b>Clinical Recommendation:</b> {html.escape(f.get('clinical_recommendation', ''))}</div>
-                        <div style="font-size:0.78rem; color:#475569; line-height:1.4; margin:0.25rem 0;">
+                        <div style="font-size:0.86rem; color:#4B4741; line-height:1.45; margin:0.2rem 0;"><b>Observed Effect:</b> {html.escape(f.get('effect', ''))}</div>
+                        <div style="font-size:0.86rem; color:#4B4741; line-height:1.45; margin:0.2rem 0;"><b>Proposed / Known Mechanism:</b> {html.escape(f.get('mechanism', ''))}</div>
+                        <div style="font-size:0.86rem; color:#4B4741; line-height:1.45; margin:0.2rem 0;"><b>Clinical Recommendation:</b> {html.escape(f.get('clinical_recommendation', ''))}</div>
+                        <div style="font-size:0.78rem; color:#4B4741; line-height:1.4; margin:0.25rem 0;">
                             <b>Source Population:</b> {html.escape(f.get('source_population', 'N/A'))} &nbsp;|&nbsp;
                             <b>Verification Status:</b> {html.escape(f.get('last_verified', ''))} ({html.escape(f.get('reviewer_signoff', ''))})
                         </div>
-                        <div style="font-size:0.75rem; color:#64748B; margin-top:0.35rem;"><b>Reference:</b> {html.escape(f.get('reference', ''))}</div>
+                        <div style="font-size:0.75rem; color:#7A756B; margin-top:0.35rem;"><b>Reference:</b> {html.escape(f.get('reference', ''))}</div>
                     </div>
                     """, unsafe_allow_html=True)
                 else:
                     st.markdown(f"""
                     <div class="triage-card {card_class}">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.35rem;">
-                            <span style="font-size:0.95rem; font-weight:700; color:#334155;">{pair_title}</span>
-                            <span style="font-size:0.72rem; font-weight:700; padding:0.2rem 0.55rem; border-radius:4px; {badge_style}">{html.escape(badge_label)}</span>
+                            <span style="font-size:0.95rem; font-weight:700; color:#4B4741;">{pair_title}</span>
+                            <span style="font-size:0.72rem; font-weight:700; padding:0.2rem 0.55rem; border-radius:2px; {badge_style}">{html.escape(badge_label)}</span>
                         </div>
-                        <div style="font-size:0.82rem; color:#475569;">{html.escape(f.get('note', ''))}</div>
+                        <div style="font-size:0.82rem; color:#4B4741;">{html.escape(f.get('note', ''))}</div>
                     </div>
                     """, unsafe_allow_html=True)
         except FileNotFoundError:
@@ -712,7 +551,7 @@ with tab_single:
         st.info("Select at least two concurrent medications above to run pairwise lookup.")
 
     st.markdown("---")
-    st.markdown("##### 5. Optional Therapeutic Drug Monitoring (TDM) Assessment")
+    _section("05", "Drug monitoring", "optional")
     tdm_result = None
     tdm_status_arg = None
     tdm_enabled = st.checkbox(
@@ -754,7 +593,7 @@ with tab_single:
         )
 
     st.markdown("---")
-    st.markdown("##### 6. Regimen Review Summary")
+    _section("06", "Regimen summary")
     assessment = assess_regimen(
         renal_category=cat_result["category"],
         ddi_findings=ddi_findings,
@@ -764,16 +603,16 @@ with tab_single:
     summary = summarize(assessment)
 
     if assessment["dose_review"]:
-        box_bg, box_border, title_col = "#FEF2F2", "#FCA5A5", "#991B1B"
+        box_bg, box_border, title_col = "#F6E8E5", "#E4C0BA", "#8E2B2B"
     elif assessment["monitoring_review"] or assessment["cautions"] or assessment["insufficient_information"]:
-        box_bg, box_border, title_col = "#FFFBEB", "#FCD34D", "#92400E"
+        box_bg, box_border, title_col = "#F6EEDB", "#E4D3A8", "#6B4400"
     else:
-        box_bg, box_border, title_col = "#F8FAFC", "#CBD5E1", "#334155"
+        box_bg, box_border, title_col = "#F4F1EA", "#D8D3C8", "#4B4741"
 
     st.markdown(f"""
-    <div style="background:{box_bg}; border:1px solid {box_border}; border-radius:6px; padding:1rem 1.25rem; margin-bottom:0.75rem;">
+    <div style="background:{box_bg}; border:1px solid {box_border}; border-radius:2px; padding:1rem 1.25rem; margin-bottom:0.75rem;">
         <div style="font-size:0.95rem; font-weight:700; color:{title_col}; margin-bottom:0.45rem;">{html.escape(summary['headline'])}</div>
-        <div style="font-size:0.83rem; color:#334155; line-height:1.5;">
+        <div style="font-size:0.83rem; color:#4B4741; line-height:1.5;">
             <b>Interaction Found:</b> {'YES' if assessment['interaction_found'] else 'NO'} &nbsp;|&nbsp;
             <b>Monitoring Review:</b> {'YES' if assessment['monitoring_review'] else 'NO'} &nbsp;|&nbsp;
             <b>Dose Review:</b> {'YES' if assessment['dose_review'] else 'NO'} &nbsp;|&nbsp;
@@ -788,7 +627,7 @@ with tab_single:
     st.caption(assessment["note"])
 
     st.markdown("---")
-    st.markdown("##### 7. Audit Documentation Export (PDF)")
+    _section("07", "Report", "PDF export")
     st.caption("Generates a timestamped educational/research PDF summary mirroring all inputs, equation traces, DDI cards, TDM flag (if enabled), and review flags.")
 
     if st.button("Generate Audited PDF Summary", type="primary"):
@@ -819,7 +658,7 @@ with tab_single:
 # TAB 2: Batch Cohort Screening (CSV Upload)
 # ============================================================
 with tab_batch:
-    st.markdown("##### Cohort Screening (Batch CSV)")
+    _section("", "Cohort screening", "batch CSV")
     st.info(
         "Batch screening computes Cockcroft-Gault renal category, pairwise DDI lookup flags, and the "
         "unified regimen review summary only. Drug-specific PK calculations and TDM are NOT executed on "
@@ -864,7 +703,7 @@ with tab_batch:
 # TAB 3: Verification & Benchmarks (Programmatic Read-Only)
 # ============================================================
 with tab_bench:
-    st.markdown("##### Programmatic Verification & Literature Benchmark Explorer")
+    _section("", "Verification and benchmarks")
     st.caption(
         "All tables below are loaded directly from repository CSV datasets (`data/`). "
         "No synthetic or clinical figures are hardcoded."
@@ -910,8 +749,9 @@ with tab_bench:
     else:
         st.warning("Benchmark CSV files not found under data/.")
 
-st.markdown("---")
-st.caption(
-    "Educational Four-Drug PK & DDI Prototype • Government College University Faisalabad • "
-    "Deterministic equations from Bauer (2nd ed.) and Richens & Dunlop (1975); not clinically validated."
+st.markdown(
+    '<div class="foot">Educational four-drug PK and DDI prototype, Government College University Faisalabad. '
+    'Deterministic equations from Bauer (2nd ed.) and Richens and Dunlop (1975). Not clinically validated. '
+    'MIT licence. <a href="https://github.com/abdullah-pharmd/DDI-Tool">Source code and tests</a>.</div>',
+    unsafe_allow_html=True,
 )
