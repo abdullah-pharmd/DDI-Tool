@@ -1,6 +1,6 @@
 # DDI-Tool (ddi-pk-assistant)
 
-[![pytest](https://github.com/abdullah-pharmd/DDI-Tool/actions/workflows/pytest.yml/badge.svg)](https://github.com/abdullah-pharmd/DDI-Tool/actions/workflows/pytest.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE)
+[![pytest](https://github.com/abdullah-pharmd/DDI-Tool/actions/workflows/pytest.yml/badge.svg)](https://github.com/abdullah-pharmd/DDI-Tool/actions/workflows/pytest.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25153003.svg)](https://doi.org/10.5281/zenodo.25153003)
 
 An educational four-drug pharmacokinetic calculation and drug-drug interaction lookup prototype built in Python and Streamlit.
 
