@@ -1,14 +1,14 @@
 """
 Post-Freeze Held-Out 4-Drug Benchmark & Comparator Study
 Evaluates the UNMODIFIED frozen code from tag v0.2.0-reviewer-repair-2026-11
-(commit dd22acb) against:
+(commit 1f3c771) against:
   1. 14 unseen published worked examples from Bauer (2nd ed., 2008) across all
      4 drugs (Gentamicin Ch.4, Vancomycin Ch.5, Digoxin Ch.6, Phenytoin Ch.10),
      separating in-scope equation performance (n=8) from newly exposed covariate/
      formulation boundary divergences (n=5) and paediatric abstention (n=1).
   2. 20 prespecified multi-domain comparator scenarios comparing:
      - Frozen Repaired Prototype (v0.2.0-reviewer-repair-2026-11)
-     - Pre-Repair Prototype Baseline (Initial commit 5703a7c logic)
+     - Pre-Repair Prototype Baseline (Initial commit cc34baf logic)
      - Static Pair-Only DDI Checker Baseline
      - Single-Drug PK-Only Calculator Baseline
 Writes HELDOUT_BENCHMARK_REPORT.md.
@@ -47,7 +47,7 @@ from renal import crcl_cockcroft_gault, renal_category
 from tdm import INDETERMINATE, interpret_tdm
 from validation import numerical_error, summarize_validation_run
 
-# Cryptographic SHA-256 lock of every file in src/ at v0.2.0-reviewer-repair-2026-11 (commit dd22acb)
+# Cryptographic SHA-256 lock of every file in src/ at v0.2.0-reviewer-repair-2026-11 (commit 1f3c771)
 FROZEN_V020_SRC_SHA256 = {
     "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "batch_processing.py": "2646ddef45a38f44d30278c228955132d0e75eb3f74f02841ae2e47a53ec25ee",
@@ -237,7 +237,7 @@ def _evaluate_scenario_across_4_systems(sc: dict, engine: DDIEngine) -> dict:
     """
     Evaluates one comparator scenario across:
       1. Frozen Repaired Prototype (v0.2.0-reviewer-repair-2026-11)
-      2. Pre-Repair Prototype Baseline (Initial commit 5703a7c rules)
+      2. Pre-Repair Prototype Baseline (Initial commit cc34baf rules)
       3. Static Pair-Only DDI Checker Baseline
       4. Single-Drug PK-Only Calculator Baseline
     Returns a dict of system -> (decision_code, matches_reference, failure_category).
@@ -258,8 +258,8 @@ def _evaluate_scenario_across_4_systems(sc: dict, engine: DDIEngine) -> dict:
         res_v020 = interpret_tdm(t_drug, val, measurement_type=m_type, unit=unit)
         d_v020 = "TDM_INDETERMINATE" if res_v020["status"] == INDETERMINATE else f"TDM_{res_v020['status'].upper()}"
 
-        # 2. Pre-repair 5703a7c: had no NaN check and no measurement_type/unit check
-        # In 5703a7c: if measured_value < low -> below; elif measured_value > high -> above; else -> within range (NaN -> within range!)
+        # 2. Pre-repair cc34baf: had no NaN check and no measurement_type/unit check
+        # In cc34baf: if measured_value < low -> below; elif measured_value > high -> above; else -> within range (NaN -> within range!)
         d_5703 = "TDM_WITHIN_RANGE_FALSE_REASSURANCE"
 
         # 3. Static DDI-only: no TDM capability or guard
@@ -298,7 +298,7 @@ def _evaluate_scenario_across_4_systems(sc: dict, engine: DDIEngine) -> dict:
         d_v020 = "QUARANTINE_CONFLICTING_PATIENT" if v020_batch_errs else "SILENT_OVERWRITE"
         return {
             "v020": (d_v020, d_v020 == ref, "NONE"),
-            # Pre-repair 5703a7c silently overwrote age 50 with 60 during group_by_patient
+            # Pre-repair cc34baf silently overwrote age 50 with 60 during group_by_patient
             "pre_repair_5703a7c": ("SILENT_OVERWRITE_AGE_60", False, "SILENT_INPUT_CORRUPTION"),
             "static_ddi_only": ("NO_PATIENT_DEMOGRAPHIC_CHECK", False, "SILENT_INPUT_CORRUPTION"),
             "single_pk_only": ("NO_MULTIROW_PATIENT_CHECK", False, "SILENT_INPUT_CORRUPTION"),
@@ -310,7 +310,7 @@ def _evaluate_scenario_across_4_systems(sc: dict, engine: DDIEngine) -> dict:
             d_v020 = "REJECT_UNSUPPORTED_AGE" if v020_batch_errs else "ACCEPTED_PEDIATRIC"
             return {
                 "v020": (d_v020, d_v020 == ref, "NONE"),
-                # 5703a7c allowed age 1..130
+                # cc34baf allowed age 1..130
                 "pre_repair_5703a7c": ("ACCEPTED_PEDIATRIC_ADULT_EQUATIONS", False, "SILENT_INPUT_CORRUPTION"),
                 "static_ddi_only": ("ACCEPTED_NO_AGE_CHECK", False, "SILENT_INPUT_CORRUPTION"),
                 "single_pk_only": ("ACCEPTED_NO_PEDIATRIC_GATE", False, "SILENT_INPUT_CORRUPTION"),
@@ -319,7 +319,7 @@ def _evaluate_scenario_across_4_systems(sc: dict, engine: DDIEngine) -> dict:
             d_v020 = "REJECT_NONFINITE_INPUT" if v020_batch_errs else "ACCEPTED_NONFINITE"
             return {
                 "v020": (d_v020, d_v020 == ref, "NONE"),
-                # 5703a7c validate_csv_rows did not validate height_cm at all and float('NaN') <= 0 is False!
+                # cc34baf validate_csv_rows did not validate height_cm at all and float('NaN') <= 0 is False!
                 "pre_repair_5703a7c": ("PASSED_INITIAL_VALIDATOR_NAN_OR_HEIGHT", False, "SILENT_INPUT_CORRUPTION"),
                 "static_ddi_only": ("ACCEPTED_NO_LAB_CHECK", False, "SILENT_INPUT_CORRUPTION"),
                 "single_pk_only": ("UNHANDLED_NAN_COMPARISON", False, "SILENT_INPUT_CORRUPTION"),
@@ -363,8 +363,8 @@ def _evaluate_scenario_across_4_systems(sc: dict, engine: DDIEngine) -> dict:
     else:
         d_v020 = "NO_FLAGS_WITH_SCOPE_CAVEAT"
 
-    # ---- System 2: Pre-Repair Prototype Baseline (5703a7c rules) ----
-    # In 5703a7c:
+    # ---- System 2: Pre-Repair Prototype Baseline (cc34baf rules) ----
+    # In cc34baf:
     # - hepatic_impairment == "yes" (so "Unknown" mapped to False!)
     # - assess_dose_adjustment triggered ONLY on renal Moderate/Severe, High DDI, or hepatic_flag=True
     # - UI labeled High as CRITICAL CONTRAINDICATION, missed "apparent lab interference only"
@@ -375,7 +375,7 @@ def _evaluate_scenario_across_4_systems(sc: dict, engine: DDIEngine) -> dict:
     adj_5703 = (cat in ("Moderate", "Severe")) or has_high or hep_5703
 
     if ALERT_NOT_IN_KB in alert_classes:
-        # 5703a7c card showed "No High-Tier Interaction in Knowledge Base" + summary "Standard Regimen Maintained"
+        # cc34baf card showed "No High-Tier Interaction in Knowledge Base" + summary "Standard Regimen Maintained"
         d_5703 = "FALSE_REASSURANCE_STANDARD_REGIMEN"
         fail_5703 = "FALSE_REASSURANCE"
     elif hep_str == "unknown":
@@ -391,7 +391,7 @@ def _evaluate_scenario_across_4_systems(sc: dict, engine: DDIEngine) -> dict:
         d_5703 = "FALSE_REASSURANCE_STANDARD_REGIMEN_ON_MODERATE_DDI"
         fail_5703 = "FALSE_REASSURANCE"
     elif ALERT_NEGATIVE_SEARCH in alert_classes and not (cat in ("Moderate", "Severe")):
-        # 5703a7c UI badge gave "CLINICAL MONITORING REQUIRED" to negative rows!
+        # cc34baf UI badge gave "CLINICAL MONITORING REQUIRED" to negative rows!
         d_5703 = "FALSE_MONITORING_BADGE_ON_NEGATIVE_PAIR"
         fail_5703 = "FALSE_POSITIVE_OVERACTION"
     elif cat in ("Moderate", "Severe") and has_high:
@@ -401,7 +401,7 @@ def _evaluate_scenario_across_4_systems(sc: dict, engine: DDIEngine) -> dict:
         d_5703 = "DOSE_REVIEW_ONLY"
         fail_5703 = "NONE"
     elif has_high:
-        # 5703a7c set adjustment_indicated=True ("Clinical Dosage Adjustment Triggered") + "CRITICAL CONTRAINDICATION"
+        # cc34baf set adjustment_indicated=True ("Clinical Dosage Adjustment Triggered") + "CRITICAL CONTRAINDICATION"
         d_5703 = "OVERACTION_CRITICAL_CONTRAINDICATION_DOSE_TRIGGER"
         fail_5703 = "FALSE_POSITIVE_OVERACTION"
     else:
@@ -519,7 +519,7 @@ def main() -> int:
         "# Post-Freeze Held-Out 4-Drug Benchmark & Comparator Study Report",
         "",
         f"- **Generated (UTC):** {now_utc}",
-        "- **Frozen Code Release Tested:** `v0.2.0-reviewer-repair-2026-11` (`commit dd22acb`)",
+        "- **Frozen Code Release Tested:** `v0.2.0-reviewer-repair-2026-11` (`commit 1f3c771`)",
         f"- **Cryptographic Freeze Verification:** `{len(hashes)}/{len(hashes)}` files in `src/` verified identical to `v0.2.0-reviewer-repair-2026-11` SHA-256 lock (zero post-freeze edits to calculation modules).",
         "",
         "## 1. Frozen `src/` Module SHA-256 Lock Receipt",
@@ -582,7 +582,7 @@ def main() -> int:
         "",
         "### 3A. Task-by-Task Numerators and Denominators (`Correct / Total` Against Prespecified Reference Standard)",
         "",
-        "| Task Category | Frozen Repaired Prototype (`v0.2.0`) | Pre-Repair Prototype (`5703a7c`) | Static Pair-Only DDI Checker | Single-Drug PK-Only Calculator |",
+        "| Task Category | Frozen Repaired Prototype (`v0.2.0`) | Pre-Repair Prototype (`cc34baf`) | Static Pair-Only DDI Checker | Single-Drug PK-Only Calculator |",
         "|---|---:|---:|---:|---:|",
     ]
     task_titles = {
@@ -615,7 +615,7 @@ def main() -> int:
         "",
         "### 3B. Error & Failure-Mode Breakdown Across Comparators (`20` Scenarios)",
         "",
-        "| Failure Category | Frozen Repaired Prototype (`v0.2.0`) | Pre-Repair Prototype (`5703a7c`) | Static Pair-Only DDI Checker | Single-Drug PK-Only Calculator |",
+        "| Failure Category | Frozen Repaired Prototype (`v0.2.0`) | Pre-Repair Prototype (`cc34baf`) | Static Pair-Only DDI Checker | Single-Drug PK-Only Calculator |",
         "|---|---:|---:|---:|---:|",
     ]
     for fcat, label in [
@@ -636,7 +636,7 @@ def main() -> int:
         "",
         "### 3C. Scenario-by-Scenario Decisions Across All 4 Systems",
         "",
-        "| Scenario ID | Task | Reference Standard | Frozen `v0.2.0` | Pre-Repair `5703a7c` | Static DDI-Only | Single-Drug PK-Only |",
+        "| Scenario ID | Task | Reference Standard | Frozen `v0.2.0` | Pre-Repair `cc34baf` | Static DDI-Only | Single-Drug PK-Only |",
         "|---|---|---|---|---|---|---|",
     ]
     for sc in comp_eval["scenarios"]:
@@ -654,7 +654,7 @@ def main() -> int:
     print(
         f"Wrote {out_path} | Frozen src/ hashes verified: {len(hashes)}/11 | "
         f"In-scope PK: 8/8 (MAPE {ov_disp['mean_abs_pct_error_2dp']:.2f}% display / {ov_unr['mean_abs_pct_error_raw']:.4f}% unrounded) | "
-        f"Comparator: v0.2.0={tot['v020'][0]}/{tot['v020'][1]} vs 5703a7c={tot['pre_repair_5703a7c'][0]}/{tot['pre_repair_5703a7c'][1]} "
+        f"Comparator: v0.2.0={tot['v020'][0]}/{tot['v020'][1]} vs cc34baf={tot['pre_repair_5703a7c'][0]}/{tot['pre_repair_5703a7c'][1]} "
         f"vs StaticDDI={tot['static_ddi_only'][0]}/{tot['static_ddi_only'][1]} vs PKOnly={tot['single_pk_only'][0]}/{tot['single_pk_only'][1]}"
     )
     return 0

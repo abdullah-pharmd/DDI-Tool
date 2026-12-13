@@ -1,7 +1,7 @@
 # Post-Freeze Held-Out 4-Drug Benchmark & Comparator Study Report
 
 - **Generated (UTC):** 2026-11-22 03:07:29 UTC
-- **Frozen Code Release Tested:** `v0.2.0-reviewer-repair-2026-11` (`commit dd22acb`)
+- **Frozen Code Release Tested:** `v0.2.0-reviewer-repair-2026-11` (`commit 1f3c771`)
 - **Cryptographic Freeze Verification:** `11/11` files in `src/` verified identical to `v0.2.0-reviewer-repair-2026-11` SHA-256 lock (zero post-freeze edits to calculation modules).
 
 ## 1. Frozen `src/` Module SHA-256 Lock Receipt
@@ -55,7 +55,7 @@
 
 ### 3A. Task-by-Task Numerators and Denominators (`Correct / Total` Against Prespecified Reference Standard)
 
-| Task Category | Frozen Repaired Prototype (`v0.2.0`) | Pre-Repair Prototype (`5703a7c`) | Static Pair-Only DDI Checker | Single-Drug PK-Only Calculator |
+| Task Category | Frozen Repaired Prototype (`v0.2.0`) | Pre-Repair Prototype (`cc34baf`) | Static Pair-Only DDI Checker | Single-Drug PK-Only Calculator |
 |---|---:|---:|---:|---:|
 | Task 1: Joint Renal + DDI Regimen Triage | `6 / 6` | `3 / 6` | `3 / 6` | `2 / 6` |
 | Task 2: PETINIA Assay Artifact Separation (`PMID 35541501`) | `3 / 3` | `0 / 3` | `0 / 3` | `0 / 3` |
@@ -66,7 +66,7 @@
 
 ### 3B. Error & Failure-Mode Breakdown Across Comparators (`20` Scenarios)
 
-| Failure Category | Frozen Repaired Prototype (`v0.2.0`) | Pre-Repair Prototype (`5703a7c`) | Static Pair-Only DDI Checker | Single-Drug PK-Only Calculator |
+| Failure Category | Frozen Repaired Prototype (`v0.2.0`) | Pre-Repair Prototype (`cc34baf`) | Static Pair-Only DDI Checker | Single-Drug PK-Only Calculator |
 |---|---:|---:|---:|---:|
 | Incorrect Reassurance / Missed Clinical Flag | `0 / 20` | `3 / 20` | `7 / 20` | `11 / 20` |
 | False Positive DDI Alert / Unwarranted Dose Trigger | `0 / 20` | `7 / 20` | `3 / 20` | `0 / 20` |
@@ -75,7 +75,7 @@
 
 ### 3C. Scenario-by-Scenario Decisions Across All 4 Systems
 
-| Scenario ID | Task | Reference Standard | Frozen `v0.2.0` | Pre-Repair `5703a7c` | Static DDI-Only | Single-Drug PK-Only |
+| Scenario ID | Task | Reference Standard | Frozen `v0.2.0` | Pre-Repair `cc34baf` | Static DDI-Only | Single-Drug PK-Only |
 |---|---|---|---|---|---|---|
 | C01_HIGH_DDI_NORM_RENAL | `Task1_Joint_Triage` | `MONITORING_REVIEW_ONLY` | `MONITORING_REVIEW_ONLY` (PASS) | `OVERACTION_CRITICAL_CONTRAINDICATION_DOSE_TRIGGER` (FAIL) | `MONITORING_REVIEW_ONLY` (PASS) | `MISSED_DDI_PAIR` (FAIL) |
 | C02_HIGH_DDI_SEV_RENAL | `Task1_Joint_Triage` | `DOSE_AND_MONITORING_REVIEW` | `DOSE_AND_MONITORING_REVIEW` (PASS) | `DOSE_AND_MONITORING_REVIEW` (PASS) | `DDI_ALERT_ONLY_MISSED_RENAL_IMPAIRMENT` (FAIL) | `MISSED_DDI_PAIR` (FAIL) |
