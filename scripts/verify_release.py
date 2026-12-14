@@ -65,7 +65,8 @@ def main(argv=None) -> int:
             return ""
     branch = _git("rev-parse", "--abbrev-ref", "HEAD") or "unknown (no git metadata)"
     commit = _git("rev-parse", "--short", "HEAD") or "unknown"
-    if _git("status", "--porcelain"):
+    # the snapshot reports are outputs of this script, so they do not count as "changes"
+    if _git("status", "--porcelain", "--", ".", ":!VERIFICATION_REPORT.md", ":!HELDOUT_BENCHMARK_REPORT.md"):
         commit += "+uncommitted changes"
 
     # 3. Table 1 recalculation

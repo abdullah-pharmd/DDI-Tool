@@ -85,7 +85,9 @@ def materialize(system, workdir):
 
 def _materialize(system, workdir):
     if system["ref"] is None:
-        dirty = _git("status", "--porcelain", check=False).stdout.decode().strip()
+        # the snapshot reports are outputs of this script, so they do not count as "changes"
+        dirty = _git("status", "--porcelain", "--", ".", ":!VERIFICATION_REPORT.md",
+                     ":!HELDOUT_BENCHMARK_REPORT.md", check=False).stdout.decode().strip()
         head = _git("rev-parse", "--short", "HEAD", check=False).stdout.decode().strip() or None
         return ROOT, (head + ("+uncommitted changes" if dirty else "") if head else None), None
     try:
