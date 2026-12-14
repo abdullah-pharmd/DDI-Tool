@@ -1,10 +1,10 @@
-# Verification Report — Four-Drug PK & DDI Decision-Support Prototype
+# Verification Report — Four-Drug PK & DDI Educational Calculator
 
-- **Generated (UTC):** 2026-11-22 03:07:30 UTC
-- **Generated (Local):** 2026-11-22 08:07:30
-- **Git Branch / Base Commit:** `reviewer-repair-2026-11` (`1c308fb`)
+- **Generated (UTC):** 2026-12-14 22:00:31 UTC
+- **Generated (Local):** 2026-12-15 03:00:31
+- **Git branch / HEAD when generated:** `remedy/honest-benchmark-2026-12-15` (`a63fada`). A report committed to the repository is always generated before the commit that contains it, so this is the parent of that commit, not the commit itself.
 - **Python / Platform:** 3.12.10 (Windows-10-10.0.19045-SP0)
-- **Automated Test Suite (`pytest -v`):** `============================= 65 passed in 2.13s ==============================`
+- **Automated Test Suite (`pytest -v`):** `============================= 91 passed in 11.99s =============================`
 
 ## 1. Table 1 Recalculation From Source (`src/validation.py`)
 
@@ -17,7 +17,7 @@
 
 - **Archived Display Endpoints (`7.98/8, 27.11/27, 287.5/288, 86.5/87`):** MAPE = `0.35143%` (`0.35%` at 2 d.p.); MaxAPE = `0.57471%` (`0.57%` at 2 d.p.).
 - **Live Unrounded Outputs:** MAPE = `0.34179%` (`0.34%` at 2 d.p.); MaxAPE = `0.54778%` (`0.55%` at 2 d.p.).
-- **Excluded Case (`D3_EXCLUDED`):** Primary-page inspection (2026-11-22) of Bauer Ch.6 Example 4 (pp. 316-317: 65-yr, 170-kg female, SCr 4.7 mg/dL, IBW 57 kg, Salazar-Corcoran CrCl 22 mL/min) confirmed `Vd = 288 L` is mathematically exact under the Jusko-Koup renal-dysfunction Vd equation `V = [226 + 298*CrCl/(29.1+CrCl)]*(IBW/70) = 288.50 L` (NOT a textbook erratum); retained in `data/validation_cases.csv` as `EXCLUDED_OUT_OF_MODEL_SCOPE` because `digoxin_pk()` implements only the fixed normal-renal scalar `7.0 L/kg` and `renal.py` does not implement Salazar-Corcoran.
+- **Excluded Case (`D3_EXCLUDED`):** Primary-page inspection (2026-11-22) of Bauer Ch.6 Example 4 (pp. 316-317: 65-yr, 170-kg female, SCr 4.7 mg/dL, IBW 57 kg, Salazar-Corcoran CrCl 22 mL/min) confirmed `Vd = 288 L` is mathematically exact under the Jusko-Koup renal-dysfunction Vd equation `V = [226 + 298*CrCl/(29.1+CrCl)]*(IBW/70) = 288.50 L` (NOT a textbook erratum); retained in `data/validation_cases.csv` as `EXCLUDED_OUT_OF_MODEL_SCOPE`. **The tool's own fixed-Vd model gives 399 L against Bauer's 288 L (+38.5%); this case is excluded from the development MAPE/MaxAPE above, which would be far larger with it included.** Excluded because `digoxin_pk()` implements only the fixed normal-renal scalar `7.0 L/kg` and `renal.py` does not implement Salazar-Corcoran.
 
 ## 2. Knowledge Base Audit (`data/ddi_knowledge_base.csv`)
 
