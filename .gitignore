@@ -4,3 +4,6 @@ __pycache__/
 *.egg-info/
 .venv/
 env/
+
+# Benchmark / verification reports written by default (committed snapshots use --out-dir .)
+output/
