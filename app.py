@@ -1,6 +1,7 @@
 """
-Educational Four-Drug Pharmacokinetic & Drug Interaction Decision Support Prototype
-Faculty of Pharmaceutical Sciences | Educational / Research Software Prototype
+Educational four-drug pharmacokinetic & drug-interaction calculator.
+Educational / research software prototype. Not clinically validated, not a
+medical device, not for patient-care decisions.
 """
 import html
 import os
@@ -40,8 +41,7 @@ from renal import crcl_cockcroft_gault, renal_category
 from report_generator import generate_report
 
 st.set_page_config(
-    page_title="Clinical PK & DDI Prototype",
-    page_icon="🏥",
+    page_title="PK & DDI Educational Calculator",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -56,7 +56,7 @@ st.markdown("""
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     header {visibility: hidden;}
-    .hospital-header {
+    .app-header {
         background: #FFFFFF;
         border-top: 4px solid #1E40AF;
         border-bottom: 1px solid #E2E8F0;
@@ -67,7 +67,7 @@ st.markdown("""
         margin-bottom: 1rem;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
     }
-    .hospital-subtitle {
+    .app-subtitle {
         font-size: 0.8rem;
         font-weight: 700;
         letter-spacing: 0.08em;
@@ -75,7 +75,7 @@ st.markdown("""
         color: #1E40AF;
         margin-bottom: 0.35rem;
     }
-    .hospital-title {
+    .app-title {
         font-size: 1.6rem;
         font-weight: 700;
         color: #0F172A;
@@ -83,7 +83,7 @@ st.markdown("""
         margin: 0 0 0.4rem 0;
         line-height: 1.25;
     }
-    .hospital-desc {
+    .app-desc {
         font-size: 0.88rem;
         color: #475569;
         margin: 0;
@@ -183,6 +183,17 @@ st.markdown("""
         border-left: 4px solid #64748B;
         background: #F8FAFC;
     }
+    .signoff-pending {
+        display: inline-block;
+        margin-left: 0.4rem;
+        padding: 0.1rem 0.45rem;
+        border-radius: 4px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        background: #FEF3C7;
+        color: #92400E;
+        border: 1px solid #FCD34D;
+    }
     .stage-badge {
         display: inline-block;
         padding: 0.25rem 0.65rem;
@@ -223,13 +234,13 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 st.markdown("""
-<div class="hospital-header">
-    <div class="hospital-subtitle">Educational / Research Prototype • Four-Drug Scope</div>
-    <div class="hospital-title">Pharmacokinetics &amp; Drug-Interaction Decision-Support Prototype</div>
-    <div class="hospital-desc">Cockcroft-Gault adult renal staging (1976 / FDA 2020), deterministic pharmacokinetic calculations (Bauer 2nd ed.; Richens &amp; Dunlop 1975), and a 6-pair literature-indexed drug-interaction lookup displayed side-by-side.</div>
+<div class="app-header">
+    <div class="app-subtitle">Educational / Research Prototype • Not for patient care • Four-Drug Scope</div>
+    <div class="app-title">Pharmacokinetics &amp; Drug-Interaction Educational Calculator</div>
+    <div class="app-desc">Cockcroft-Gault adult renal staging (1976 / FDA 2020), deterministic pharmacokinetic calculations (Bauer 2nd ed.; Richens &amp; Dunlop 1975), and a 6-pair drug-interaction lookup whose severity grades are the author's and have not been reviewed by a pharmacist. Results are shown side by side for study, not for treatment decisions.</div>
 </div>
 <div class="scope-banner">
-    <b>Scope &amp; Boundary Notice:</b> This educational prototype covers four adult medications (Gentamicin, Vancomycin, Digoxin, Phenytoin) and is <b>not clinically validated</b>. It is not valid for acute kidney injury (unstable serum creatinine), dialysis/CRRT, or patients under 18 years. Renal category and drug-pair flags are displayed independently—renal function does not escalate or alter drug-pair text, and no dosing interval is changed automatically. Therapeutic drug monitoring (TDM) is not live-connected in this workstation or batch workflow.
+    <b>Scope &amp; Boundary Notice:</b> This educational prototype covers four adult medications (Gentamicin, Vancomycin, Digoxin, Phenytoin) and is <b>not clinically validated</b>. It is not valid for acute kidney injury (unstable serum creatinine), dialysis/CRRT, or patients under 18 years. Renal category and drug-pair flags are displayed independently—renal function does not escalate or alter drug-pair text, and no dosing interval is changed automatically. Therapeutic drug monitoring (TDM) is not live-connected in this workstation or batch workflow. Dose targets (gentamicin peak, vancomycin AUC, digoxin Css, phenytoin Css) have no defaults: you must enter them.
 </div>
 """, unsafe_allow_html=True)
 
@@ -275,7 +286,7 @@ with tab_single:
         )
 
         nyha_class = "I"
-        digoxin_css_target = 1.2
+        digoxin_css_target = None
         digoxin_route = "IV (F = 1.0)"
         if "Digoxin" in selected_drugs:
             dc1, dc2, dc3 = st.columns(3)
@@ -287,10 +298,18 @@ with tab_single:
                 )
             with dc2:
                 digoxin_css_target = st.number_input(
-                    "Digoxin Target Css (ng/mL)", min_value=0.4, max_value=2.0, value=1.2, step=0.1
+                    "Digoxin Target Css (ng/mL) — enter a value (no default)",
+                    min_value=0.1, max_value=3.0, value=None, step=0.1, key="digoxin_css",
+                    help="Software window only (0.1-3.0), not a clinical recommendation. The FDA "
+                         "digoxin label associates levels below 0.5 ng/mL with diminished efficacy "
+                         "and levels above 2 ng/mL with increased toxicity without increased "
+                         "benefit; narrower targets may apply to a given indication.",
                 )
             with dc3:
-                digoxin_route = st.selectbox("Digoxin Route", ["IV (F = 1.0)", "Oral tablet (F = 0.7)"])
+                digoxin_route = st.selectbox(
+                    "Digoxin Route",
+                    ["IV (F = 1.0)", "Oral tablet (F = 0.7, midpoint of the labelled 60-80%)"],
+                )
 
     try:
         renal_result = crcl_cockcroft_gault(age, weight_kg, height_cm, sex, scr)
@@ -335,8 +354,16 @@ with tab_single:
     for drug in selected_drugs:
         try:
             if drug == "Gentamicin":
-                res = gentamicin_pk(weight_kg, renal_result["crcl_ml_min"], height_cm, sex)
+                cpeak_target = st.number_input(
+                    "Gentamicin target peak (mg/L) — enter a value (no default)",
+                    min_value=0.5, max_value=12.0, value=None, step=0.5, key="gent_peak",
+                    help="No universal peak target is cited here. The FDA gentamicin label states "
+                         "only that prolonged peaks above 12 mcg/mL (= mg/L) should be avoided.",
+                )
+                res = gentamicin_pk(weight_kg, renal_result["crcl_ml_min"], height_cm, sex,
+                                    cpeak_target=cpeak_target)
                 pk_results[drug] = res
+                loading_txt = "—" if res["loading_dose_mg"] is None else f"{res['loading_dose_mg']:.1f}"
                 st.markdown(f"""
                 <div class="card-surface">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
@@ -361,8 +388,8 @@ with tab_single:
                             <div class="lab-metric-val">{res['half_life_hr']:.2f}<span class="lab-metric-unit">hr</span></div>
                         </div>
                         <div class="lab-metric-box lab-metric-target">
-                            <div class="lab-metric-label">Initial Loading Dose</div>
-                            <div class="lab-metric-val">{res['loading_dose_mg']:.1f}<span class="lab-metric-unit">mg</span></div>
+                            <div class="lab-metric-label">Loading Dose (needs a target peak)</div>
+                            <div class="lab-metric-val">{loading_txt}<span class="lab-metric-unit">mg</span></div>
                         </div>
                     </div>
                     <div style="font-size:0.75rem; color:#64748B; margin-top:0.5rem;">
@@ -372,8 +399,19 @@ with tab_single:
                 """, unsafe_allow_html=True)
 
             elif drug == "Vancomycin":
-                res = vancomycin_pk(weight_kg, renal_result["crcl_ml_min"], height_cm, sex)
+                auc24_target = st.number_input(
+                    "Vancomycin target AUC24 (mg·h/L) — enter a value (no default)",
+                    min_value=100.0, max_value=1000.0, value=None, step=10.0, key="vanc_auc",
+                    help="The ASHP/IDSA/PIDS/SIDP 2020 consensus guideline suggests an AUC24 of "
+                         "400-600 mg·h/L for serious MRSA infection (Rybak 2020). It does not name "
+                         "a single target, so none is pre-filled.",
+                )
+                res = vancomycin_pk(weight_kg, renal_result["crcl_ml_min"], height_cm, sex,
+                                    auc24_target=auc24_target)
                 pk_results[drug] = res
+                vanc_dose_txt = "—" if res["daily_dose_mg"] is None else f"{res['daily_dose_mg']:.0f}"
+                vanc_dose_lbl = ("Daily Dose (needs a target AUC24)" if auc24_target is None
+                                 else f"Daily Dose for AUC24 {auc24_target:g}")
                 st.markdown(f"""
                 <div class="card-surface">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
@@ -398,12 +436,12 @@ with tab_single:
                             <div class="lab-metric-val">{res['half_life_hr']:.2f}<span class="lab-metric-unit">hr</span></div>
                         </div>
                         <div class="lab-metric-box lab-metric-target">
-                            <div class="lab-metric-label">Target Daily Dose (AUC 500, MRSA scope)</div>
-                            <div class="lab-metric-val">{res['daily_dose_mg']:.0f}<span class="lab-metric-unit">mg/day</span></div>
+                            <div class="lab-metric-label">{vanc_dose_lbl}</div>
+                            <div class="lab-metric-val">{vanc_dose_txt}<span class="lab-metric-unit">mg/day</span></div>
                         </div>
                     </div>
                     <div style="font-size:0.75rem; color:#64748B; margin-top:0.5rem;">
-                        <b>Equation Trace:</b> CL = 0.695 × CrCl + 0.05 × Wt | AUC24 500 mg·hr/L (serious MRSA infection scope) | {html.escape(res['reference'])}
+                        <b>Equation Trace:</b> CL = 0.695 × CrCl + 0.05 × Wt | Dose = AUC24 × CL | {html.escape(res['reference'])}
                     </div>
                 </div>
                 """, unsafe_allow_html=True)
@@ -411,11 +449,16 @@ with tab_single:
             elif drug == "Digoxin":
                 res = digoxin_pk(weight_kg, renal_result["crcl_ml_min"], nyha_class, height_cm, sex)
                 f_bio = 1.0 if digoxin_route.startswith("IV") else 0.7
-                dose_res = digoxin_maintenance_dose(
-                    res["cl_ml_min_unrounded"], css_target_ng_ml=digoxin_css_target, bioavailability=f_bio
-                )
-                res_with_dose = {**res, "maintenance_dose_ug_day": round(dose_res["dose_ug_per_tau"], 1)}
+                if digoxin_css_target is None:
+                    dig_dose = None
+                else:
+                    dose_res = digoxin_maintenance_dose(
+                        res["cl_ml_min_unrounded"], css_target_ng_ml=digoxin_css_target, bioavailability=f_bio
+                    )
+                    dig_dose = round(dose_res["dose_ug_per_tau"], 1)
+                res_with_dose = {**res, "maintenance_dose_ug_day": dig_dose}
                 pk_results[drug] = res_with_dose
+                dig_dose_txt = "—" if dig_dose is None else f"{dig_dose:.1f}"
                 st.markdown(f"""
                 <div class="card-surface">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
@@ -440,8 +483,8 @@ with tab_single:
                             <div class="lab-metric-val">{res['half_life_hr']:.1f}<span class="lab-metric-unit">hr</span></div>
                         </div>
                         <div class="lab-metric-box lab-metric-target">
-                            <div class="lab-metric-label">Maintenance Dose (F={f_bio})</div>
-                            <div class="lab-metric-val">{res_with_dose['maintenance_dose_ug_day']:.1f}<span class="lab-metric-unit">µg/day</span></div>
+                            <div class="lab-metric-label">Maintenance Dose (F={f_bio}; needs a target Css)</div>
+                            <div class="lab-metric-val">{dig_dose_txt}<span class="lab-metric-unit">µg/day</span></div>
                         </div>
                     </div>
                     <div style="font-size:0.75rem; color:#64748B; margin-top:0.5rem;">
@@ -452,12 +495,26 @@ with tab_single:
 
             elif drug == "Phenytoin":
                 css_target = st.number_input(
-                    "Target Steady-State Total Css (mg/L, tool window 5.0-25.0)",
-                    min_value=5.0, max_value=25.0, value=15.0, step=1.0,
+                    "Target Steady-State Total Css (mg/L, tool window 5.0-25.0) — enter a value (no default)",
+                    min_value=5.0, max_value=25.0, value=None, step=1.0, key="phen_css",
+                    help="Software window only. The FDA Dilantin label states an effective total "
+                         "concentration of 10-20 mg/L (unbound 1-2 mg/L).",
                 )
-                res = phenytoin_pk(weight_kg, css_target, height_cm, sex)
-                pk_results[drug] = res
-                st.markdown(f"""
+                formulation_label = st.selectbox(
+                    "Phenytoin product (required: changes the dose by about 8%)",
+                    ["Free acid (suspension, chewable tablets; S = 1.0)",
+                     "Sodium salt (capsules, injection; S = 0.92)"],
+                    index=None, placeholder="Choose the product the patient receives", key="phen_form",
+                )
+                if css_target is None or formulation_label is None:
+                    st.info("Phenytoin: enter a target Css and choose the product to see the dose.")
+                else:
+                    formulation = "free_acid" if formulation_label.startswith("Free acid") else "sodium_salt"
+                    res = phenytoin_pk(weight_kg, css_target, height_cm, sex, formulation=formulation)
+                    pk_results[drug] = res
+                    sel_fa = " lab-metric-target" if formulation == "free_acid" else ""
+                    sel_na = " lab-metric-target" if formulation == "sodium_salt" else ""
+                    st.markdown(f"""
                 <div class="card-surface">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
                         <span style="font-size:1.05rem; font-weight:700; color:#0F172A;">Phenytoin (Michaelis-Menten Capacity-Limited Kinetics)</span>
@@ -476,13 +533,20 @@ with tab_single:
                             <div class="lab-metric-label">Target Css</div>
                             <div class="lab-metric-val">{res['css_target_mg_l']}<span class="lab-metric-unit">mg/L</span></div>
                         </div>
-                        <div class="lab-metric-box lab-metric-target">
-                            <div class="lab-metric-label">Calculated Daily Dose</div>
-                            <div class="lab-metric-val">{res['dose_mg_day']:.1f}<span class="lab-metric-unit">mg/day</span></div>
+                        <div class="lab-metric-box{sel_fa}">
+                            <div class="lab-metric-label">Daily Dose, Free Acid (S = 1.0)</div>
+                            <div class="lab-metric-val">{res['dose_free_acid_mg_day']:.1f}<span class="lab-metric-unit">mg/day</span></div>
+                        </div>
+                        <div class="lab-metric-box{sel_na}">
+                            <div class="lab-metric-label">Daily Dose, Sodium Salt (S = 0.92)</div>
+                            <div class="lab-metric-val">{res['dose_sodium_salt_mg_day']:.1f}<span class="lab-metric-unit">mg/day</span></div>
                         </div>
                     </div>
+                    <div style="font-size:0.78rem; color:#7C2D12; margin-top:0.4rem;">
+                        Highlighted: the product you selected. Use the figure that matches the product the patient actually receives; the two differ by about 8% (Bauer Ch.10 pp.503-505; FDA Dilantin labeling).
+                    </div>
                     <div style="font-size:0.75rem; color:#64748B; margin-top:0.5rem;">
-                        <b>Equation Trace:</b> Dose = (Vmax × Css) / (Km + Css) (unbound concentrations highlighted in renal/hepatic disease or hypoalbuminaemia) | {html.escape(res['reference'])}
+                        <b>Equation Trace:</b> Dose(free acid) = (Vmax × Css) / (Km + Css); Dose(sodium salt) = Dose(free acid) / 0.92 (unbound concentrations highlighted in renal/hepatic disease or hypoalbuminaemia) | {html.escape(res['reference'])}
                     </div>
                 </div>
                 """, unsafe_allow_html=True)
@@ -512,7 +576,7 @@ with tab_single:
                         </div>
                         <div style="font-size:0.84rem; color:#334155; line-height:1.45; margin:0.2rem 0;">
                             <b>Category:</b> {html.escape(f.get('interaction_category', ''))} &nbsp;|&nbsp;
-                            <b>Severity:</b> {html.escape(f.get('severity', ''))} &nbsp;|&nbsp;
+                            <b>Severity:</b> {html.escape(f.get('severity', ''))}<span class="signoff-pending">{html.escape(f.get('reviewer_signoff', 'sign-off status not recorded'))} — severity is the author's grade, not independently verified</span> &nbsp;|&nbsp;
                             <b>Evidence Level:</b> {html.escape(f.get('evidence_level', ''))}
                         </div>
                         <div style="font-size:0.86rem; color:#334155; line-height:1.45; margin:0.2rem 0;"><b>Observed Effect:</b> {html.escape(f.get('effect', ''))}</div>
@@ -575,10 +639,10 @@ with tab_single:
     st.caption(assessment["note"])
 
     st.markdown("---")
-    st.markdown("##### 6. Audit Documentation Export (PDF)")
+    st.markdown("##### 6. PDF Summary Export")
     st.caption("Generates a timestamped educational/research PDF summary mirroring all inputs, equation traces, DDI cards, and review flags.")
 
-    if st.button("Generate Audited PDF Summary", type="primary"):
+    if st.button("Generate PDF Summary", type="primary"):
         patient_info = {
             "Age": age,
             "Sex": sex,
@@ -595,9 +659,9 @@ with tab_single:
             )
             with open(tmp.name, "rb") as f:
                 st.download_button(
-                    "Download Official PDF Summary",
+                    "Download PDF Summary",
                     f.read(),
-                    file_name=f"Clinical_PK_Report_Pt_{age}_{sex[0].upper()}.pdf",
+                    file_name=f"Educational_PK_DDI_Summary_{age}_{sex[0].upper()}.pdf",
                     mime="application/pdf",
                 )
 
@@ -641,6 +705,6 @@ with tab_batch:
 
 st.markdown("---")
 st.caption(
-    "Educational Four-Drug PK & DDI Prototype • Government College University Faisalabad • "
-    "Deterministic equations from Bauer (2nd ed.) and Richens & Dunlop (1975); not clinically validated."
+    "Educational four-drug PK & DDI prototype • Not clinically validated • Not a medical device • "
+    "Deterministic equations from Bauer (2nd ed.) and Richens & Dunlop (1975)."
 )

@@ -1,7 +1,7 @@
 """
 Module — PDF Report Export
 Assembles one patient's renal/PK/DDI/regimen-review results into a clearly
-labeled educational/research decision-support report. NOT a clinical document.
+labeled educational/research summary. NOT a clinical document.
 """
 from datetime import datetime
 from xml.sax.saxutils import escape
@@ -35,12 +35,12 @@ def generate_report(output_path: str, patient_info: dict, renal_result: dict,
     story = []
 
     # ---- Header + disclaimer (first thing on the page, not buried) ----
-    story.append(Paragraph("DDI + PK Decision-Support Prototype — Audit Summary", styles["Title"]))
+    story.append(Paragraph("Educational PK & DDI Calculator — Summary", styles["Title"]))
     story.append(Paragraph(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')}",
                             styles["Normal"]))
     story.append(Spacer(1, 10))
     story.append(Paragraph(
-        "<b>EDUCATIONAL / RESEARCH DECISION-SUPPORT PROTOTYPE (FOUR-DRUG SCOPE).</b> "
+        "<b>EDUCATIONAL / RESEARCH PROTOTYPE (FOUR-DRUG SCOPE). NOT FOR PATIENT CARE.</b> "
         "This report is NOT clinically validated and is NOT a substitute for a physician, "
         "pharmacist, official prescribing information, or hospital protocol. Renal and "
         "drug-pair flags are displayed independently; no automatic dosing or interval "
@@ -72,7 +72,7 @@ def generate_report(output_path: str, patient_info: dict, renal_result: dict,
     for drug, result in pk_results.items():
         story.append(Paragraph(f"<b>{escape(str(drug))}</b>", styles["Heading3"]))
         pk_data = [
-            [escape(str(k)), escape(str(v))]
+            [escape(str(k)), escape("not entered" if v is None else str(v))]
             for k, v in result.items()
             if k != "reference" and not k.endswith("_unrounded")
         ]
@@ -93,7 +93,9 @@ def generate_report(output_path: str, patient_info: dict, renal_result: dict,
             story.append(Paragraph(
                 f"<b>{pair_title}</b> — <b>{escape(badge)}</b><br/>"
                 f"Category: {escape(str(finding.get('interaction_category', '')))} | "
-                f"Severity: {escape(str(finding.get('severity', '')))}<br/>"
+                f"Severity: {escape(str(finding.get('severity', '')))} "
+                f"[reviewer sign-off: {escape(str(finding.get('reviewer_signoff', 'not recorded')))}; "
+                f"severity is the author's grade]<br/>"
                 f"Observed effect: {escape(str(finding.get('effect', '')))}<br/>"
                 f"Mechanism / scope: {escape(str(finding.get('mechanism', '')))}<br/>"
                 f"Recommendation: {escape(str(finding.get('clinical_recommendation', '')))}<br/>"

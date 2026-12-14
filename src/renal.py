@@ -36,6 +36,12 @@ def crcl_cockcroft_gault(age: int, actual_weight_kg: float, height_cm: float,
     """
     Cockcroft-Gault CrCl with obesity-aware weight selection.
     Source: Cockcroft DW, Gault MH. Nephron. 1976;16(1):31-41.
+    Weight: actual weight up to 1.3 x IBW; adjusted body weight (IBW + 0.4 x
+    excess) above 1.3 x IBW (Bauer 2nd ed. Ch.3 p.56 convention as used in its
+    worked examples; the textbook is not in this repository).
+    KNOWN LIMITATION: Bauer uses the Salazar-Corcoran equation, not
+    Cockcroft-Gault with adjusted weight, for obese patients; that equation is
+    NOT implemented here (held-out case H_V4_OBESE still diverges).
     NOT valid in acute kidney injury (unstable SCr) or extremes of muscle mass.
     """
     _require_finite(age=age, actual_weight_kg=actual_weight_kg, scr_mg_dl=scr_mg_dl)
@@ -51,11 +57,18 @@ def crcl_cockcroft_gault(age: int, actual_weight_kg: float, height_cm: float,
     if sex not in ("male", "female"):
         raise ValueError("sex must be 'male' or 'female'")
 
+    # Weight basis. Up to 1.3 x IBW (not obese) the ACTUAL weight is used; only
+    # above 1.3 x IBW is the adjusted body weight used. Versions before this
+    # change used IBW in the 1.0-1.3 x IBW band, which disagreed with Bauer's
+    # worked examples: Bauer reports CrCl 115 mL/min (20 y, 76 kg, 172.7 cm,
+    # SCr 1.1) and 44 mL/min (80 y, 80 kg, 172.7 cm, SCr 1.5) and both
+    # reproduce exactly with ACTUAL weight (115.2 and 44.4) but not with IBW
+    # (103.6 and 38.0). See data/heldout_pk_cases.csv, H_G3_E2E_CRCL / H_G4_E2E_CRCL.
     ibw = calculate_ibw(height_cm, sex)
     if actual_weight_kg <= ibw:
         weight_used, weight_basis = actual_weight_kg, "actual (below IBW)"
     elif actual_weight_kg <= 1.3 * ibw:
-        weight_used, weight_basis = ibw, "IBW"
+        weight_used, weight_basis = actual_weight_kg, "actual (not obese: within 1.3 x IBW)"
     else:
         weight_used = ibw + 0.4 * (actual_weight_kg - ibw)
         weight_basis = "adjusted body weight (obesity correction)"

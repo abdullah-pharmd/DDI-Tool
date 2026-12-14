@@ -67,3 +67,22 @@ def test_pediatric_age_rejected_outside_adult_scope():
     with pytest.raises(ValueError, match="adult"):
         crcl_cockcroft_gault(age=5, actual_weight_kg=20, height_cm=110, sex="male", scr_mg_dl=0.5)
 
+
+
+def test_actual_weight_used_between_ibw_and_1p3_ibw_matches_bauer_examples():
+    """Bauer's worked examples report CrCl 115 and 44 mL/min; both reproduce with ACTUAL
+    weight and not with IBW (103.6 and 38.0). data/heldout_pk_cases.csv H_G3/H_G4."""
+    a = crcl_cockcroft_gault(age=20, actual_weight_kg=76, height_cm=172.72, sex="male", scr_mg_dl=1.1)
+    assert a["crcl_ml_min"] == pytest.approx(115.2, abs=0.2)
+    assert a["weight_basis"].startswith("actual (not obese")
+    b = crcl_cockcroft_gault(age=80, actual_weight_kg=80, height_cm=172.72, sex="male", scr_mg_dl=1.5)
+    assert b["crcl_ml_min"] == pytest.approx(44.4, abs=0.2)
+    assert b["weight_basis"].startswith("actual (not obese")
+
+
+def test_weight_basis_changes_only_above_1p3_ibw():
+    ibw = calculate_ibw(175, "male")
+    at_limit = crcl_cockcroft_gault(65, 1.3 * ibw, 175, "male", 1.0)
+    above = crcl_cockcroft_gault(65, 1.3 * ibw + 0.5, 175, "male", 1.0)
+    assert at_limit["weight_basis"].startswith("actual")
+    assert above["weight_basis"].startswith("adjusted")

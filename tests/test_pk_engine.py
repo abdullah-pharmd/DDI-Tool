@@ -80,7 +80,8 @@ def test_gentamicin_normal_renal_function():
 
 
 def test_phenytoin_dose_for_target_css():
-    result = phenytoin_pk(weight_kg=70, css_target_mg_l=15.0, height_cm=HEIGHT_5FT10, sex="male")
+    result = phenytoin_pk(weight_kg=70, css_target_mg_l=15.0, height_cm=HEIGHT_5FT10, sex="male",
+                          formulation="free_acid")
     assert result["css_target_mg_l"] == pytest.approx(15.0, abs=0.01)
     assert result["dose_mg_day"] == pytest.approx(386.8, abs=1.0)
     assert result["dose_mg_day"] < result["vmax_mg_day"]
@@ -89,7 +90,8 @@ def test_phenytoin_dose_for_target_css():
 @pytest.mark.parametrize("bad_css", [4.9, 25.1, -5.0, 0.0, float("nan"), float("inf")])
 def test_phenytoin_css_outside_supported_concentration_window_raises(bad_css):
     with pytest.raises(ValueError):
-        phenytoin_pk(weight_kg=70, css_target_mg_l=bad_css, height_cm=HEIGHT_5FT10, sex="male")
+        phenytoin_pk(weight_kg=70, css_target_mg_l=bad_css, height_cm=HEIGHT_5FT10, sex="male",
+                     formulation="free_acid")
 
 
 @pytest.mark.parametrize("bad_vmax,bad_km", [(0.0, 4.0), (-7.0, 4.0), (7.0, 0.0), (7.0, -4.0)])
@@ -102,6 +104,7 @@ def test_phenytoin_non_positive_mm_params_raise(bad_vmax, bad_km):
             sex="male",
             vmax_mg_kg_day=bad_vmax,
             km_mg_l=bad_km,
+            formulation="free_acid",
         )
 
 
@@ -133,3 +136,29 @@ def test_table1_recalculation_unrounded_aggregation():
     assert live["max_abs_pct_error_raw"] == pytest.approx(0.54778, abs=1e-4)
     assert live["mean_abs_pct_error_2dp"] == 0.34
     assert live["max_abs_pct_error_2dp"] == 0.55
+
+
+def test_phenytoin_formulation_is_required_and_both_doses_are_shown():
+    import pytest
+    from pk_engine import phenytoin_pk, PHENYTOIN_SALT_FACTORS
+    with pytest.raises(TypeError):
+        phenytoin_pk(75, 12.0, 177.8, "male")                  # no formulation: refused
+    with pytest.raises(ValueError):
+        phenytoin_pk(75, 12.0, 177.8, "male", formulation="unknown")
+    acid = phenytoin_pk(75, 12.0, 177.8, "male", formulation="free_acid")
+    salt = phenytoin_pk(75, 12.0, 177.8, "male", formulation="sodium_salt")
+    assert PHENYTOIN_SALT_FACTORS == {"free_acid": 1.0, "sodium_salt": 0.92}
+    # Bauer Ch.10 Ex.1/3: 428 mg/day of sodium salt for Css 12 mg/L in a 75 kg patient
+    assert salt["dose_mg_day"] == pytest.approx(428.0, abs=0.1)
+    assert acid["dose_mg_day"] == pytest.approx(393.8, abs=0.1)
+    for r in (acid, salt):
+        assert r["dose_free_acid_mg_day"] == pytest.approx(393.8, abs=0.1)
+        assert r["dose_sodium_salt_mg_day"] == pytest.approx(428.0, abs=0.1)
+
+
+def test_gentamicin_and_vancomycin_have_no_default_target():
+    from pk_engine import gentamicin_pk, vancomycin_pk
+    assert gentamicin_pk(70, 100, 175, "male")["loading_dose_mg"] is None
+    assert vancomycin_pk(70, 100, 175, "male")["daily_dose_mg"] is None
+    assert gentamicin_pk(70, 100, 175, "male", cpeak_target=8.0)["loading_dose_mg"] is not None
+    assert vancomycin_pk(70, 100, 175, "male", auc24_target=500.0)["daily_dose_mg"] is not None
