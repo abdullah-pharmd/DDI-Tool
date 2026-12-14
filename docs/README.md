@@ -1,6 +1,6 @@
 # DDI + PK Dosing Assistant
 
-Educational/research decision-support prototype integrating pharmacokinetic dosing,
+Educational/research prototype (not a clinical decision-support system) integrating pharmacokinetic dosing,
 renal-function-based dose adjustment, and drug-drug interaction risk assessment for
 four drugs: gentamicin, vancomycin, phenytoin, digoxin.
 

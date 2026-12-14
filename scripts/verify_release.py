@@ -3,7 +3,15 @@ Executable Release Verification Script
 Runs pytest, recalculates Table 1 from source, audits all 6 KB pairs,
 exercises the 16 adjudicated synthetic cases across single-patient, batch,
 and PDF output paths, and writes VERIFICATION_REPORT.md.
+
+Usage:
+    python scripts/verify_release.py [--out-dir DIR]
+The default DIR is ./output (untracked). The committed snapshot
+VERIFICATION_REPORT.md is refreshed only with --out-dir . on purpose.
+Exit status is non-zero if pytest fails or any consistency check fails; the
+checks are ordinary conditionals (not `assert`), so they also run under -O.
 """
+import argparse
 import csv
 import datetime
 import os
@@ -26,7 +34,12 @@ from report_generator import generate_report
 from validation import recalculate_table1_from_source
 
 
-def main() -> int:
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="Release verification: pytest + Table 1 + KB audit + cross-path matrix")
+    ap.add_argument("--out-dir", default=os.path.join(ROOT, "output"),
+                    help="directory for VERIFICATION_REPORT.md (default ./output, untracked)")
+    args = ap.parse_args(argv)
+    failures = []
     now_local = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S %Z").strip()
     now_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
@@ -45,8 +58,15 @@ def main() -> int:
     summary_line = [ln for ln in py_res.stdout.splitlines() if "passed" in ln][-1]
 
     # 2. Git branch & commit
-    branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    def _git(*a):
+        try:
+            return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        except OSError:
+            return ""
+    branch = _git("rev-parse", "--abbrev-ref", "HEAD") or "unknown (no git metadata)"
+    commit = _git("rev-parse", "--short", "HEAD") or "unknown"
+    if _git("status", "--porcelain"):
+        commit += "+uncommitted changes"
 
     # 3. Table 1 recalculation
     t1 = recalculate_table1_from_source()
@@ -92,7 +112,9 @@ def main() -> int:
                 "drug": d, "nyha_class": case["nyha_class"],
             } for d in drugs]
             errs = validate_csv_rows(batch_rows)
-            assert not errs, f"{case['case_id']} validation failed: {errs}"
+            if errs:
+                failures.append(f"{case['case_id']}: validation failed: {errs}")
+                continue
             batch_out = screen_patient(case["case_id"], group_by_patient(batch_rows)[case["case_id"]], engine)
 
             pdf_file = os.path.join(tmpdir, f"{case['case_id']}.pdf")
@@ -112,7 +134,9 @@ def main() -> int:
                 and batch_out["Dose Review"] == case["expected_dose_review"]
                 and single_sum["headline"] in pdf_text
             )
-            assert ok, f"Consistency check failed on {case['case_id']}"
+            if not ok:
+                failures.append(f"{case['case_id']}: single-patient / batch / PDF paths disagree "
+                                f"or differ from the expected values in the case file")
             syn_results.append((
                 case["case_id"],
                 f"{renal_res['crcl_ml_min']} ({cat_res['category']})",
@@ -122,16 +146,18 @@ def main() -> int:
                 batch_out["Interaction Found"],
                 batch_out["Monitoring Review"],
                 batch_out["Dose Review"],
-                "PASS (Screen=PDF=Batch)",
+                "PASS (Screen=PDF=Batch)" if ok else "FAIL",
             ))
 
     # 6. Write report
     lines = [
-        "# Verification Report — Four-Drug PK & DDI Decision-Support Prototype",
+        "# Verification Report — Four-Drug PK & DDI Educational Calculator",
         "",
         f"- **Generated (UTC):** {now_utc}",
         f"- **Generated (Local):** {now_local}",
-        f"- **Git Branch / Base Commit:** `{branch}` (`{commit}`)",
+        f"- **Git branch / HEAD when generated:** `{branch}` (`{commit}`). A report committed to the "
+        "repository is always generated before the commit that contains it, so this is the parent of "
+        "that commit, not the commit itself.",
         f"- **Python / Platform:** {sys.version.split()[0]} ({platform.platform()})",
         f"- **Automated Test Suite (`pytest -v`):** `{summary_line}`",
         "",
@@ -155,7 +181,7 @@ def main() -> int:
         f"- **Live Unrounded Outputs:** "
         f"MAPE = `{live['mean_abs_pct_error_raw']:.5f}%` (`{live['mean_abs_pct_error_2dp']:.2f}%` at 2 d.p.); "
         f"MaxAPE = `{live['max_abs_pct_error_raw']:.5f}%` (`{live['max_abs_pct_error_2dp']:.2f}%` at 2 d.p.).",
-        "- **Excluded Case (`D3_EXCLUDED`):** Primary-page inspection (2026-11-22) of Bauer Ch.6 Example 4 (pp. 316-317: 65-yr, 170-kg female, SCr 4.7 mg/dL, IBW 57 kg, Salazar-Corcoran CrCl 22 mL/min) confirmed `Vd = 288 L` is mathematically exact under the Jusko-Koup renal-dysfunction Vd equation `V = [226 + 298*CrCl/(29.1+CrCl)]*(IBW/70) = 288.50 L` (NOT a textbook erratum); retained in `data/validation_cases.csv` as `EXCLUDED_OUT_OF_MODEL_SCOPE` because `digoxin_pk()` implements only the fixed normal-renal scalar `7.0 L/kg` and `renal.py` does not implement Salazar-Corcoran.",
+        "- **Excluded Case (`D3_EXCLUDED`):** Primary-page inspection (2026-11-22) of Bauer Ch.6 Example 4 (pp. 316-317: 65-yr, 170-kg female, SCr 4.7 mg/dL, IBW 57 kg, Salazar-Corcoran CrCl 22 mL/min) confirmed `Vd = 288 L` is mathematically exact under the Jusko-Koup renal-dysfunction Vd equation `V = [226 + 298*CrCl/(29.1+CrCl)]*(IBW/70) = 288.50 L` (NOT a textbook erratum); retained in `data/validation_cases.csv` as `EXCLUDED_OUT_OF_MODEL_SCOPE`. **The tool\'s own fixed-Vd model gives 399 L against Bauer\'s 288 L (+38.5%); this case is excluded from the development MAPE/MaxAPE above, which would be far larger with it included.** Excluded because `digoxin_pk()` implements only the fixed normal-renal scalar `7.0 L/kg` and `renal.py` does not implement Salazar-Corcoran.",
         "",
         "## 2. Knowledge Base Audit (`data/ddi_knowledge_base.csv`)",
         "",
@@ -176,10 +202,18 @@ def main() -> int:
         lines.append(f"| {cid} | {crcl_s} | {drugs_s} | {hep_s} | {head} | {inter} | {mon} | {dose} | {res_s} |")
 
     lines.append("")
-    out_path = os.path.join(ROOT, "VERIFICATION_REPORT.md")
-    with open(out_path, "w", encoding="utf-8") as f:
+    out_dir = os.path.abspath(args.out_dir)
+    os.makedirs(out_dir, exist_ok=True)
+    out_path = os.path.join(out_dir, "VERIFICATION_REPORT.md")
+    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines))
-    print(f"Wrote {out_path} ({summary_line}, {len(syn_results)}/{len(syn_results)} synthetic cases consistent)")
+    n_ok = sum(1 for r in syn_results if r[-1].startswith("PASS"))
+    print(f"Wrote {out_path} ({summary_line}, {n_ok}/{len(syn_cases)} synthetic cases consistent)")
+    if failures:
+        print("VERIFICATION FAILED:", file=sys.stderr)
+        for f_ in failures:
+            print("  - " + f_, file=sys.stderr)
+        return 1
     return 0
 
 
